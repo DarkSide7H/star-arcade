@@ -306,11 +306,12 @@ copyButton.onclick=async()=>{
     bar.max=data.totalBytes||data.total;
     bar.value=data.savedBytes??data.progress;
     const label=data.path?gameName(data.path):'';
-    const piece=data.parts?' · '+label+' '+data.part+'/'+data.parts+' 段':label?' · '+label:'';
+    const piece=data.parts?' · '+label+' '+(data.done??data.part)+'/'+data.parts+' 段':label?' · '+label:'';
+    const transfer=data.received?' · 接收中 '+Math.ceil(data.received/1024)+' KB':'';
     const retry=data.attempt?(data.parts?' · 自动重试':' · 重试 '+data.attempt+'/2'):'';
     const mb=n=>(n/1e6).toFixed(1);
     const size=data.totalBytes?mb(data.savedBytes)+' / '+mb(data.totalBytes)+' MB':data.progress+'/'+data.total;
-    report(stage+' '+size+piece+retry);
+    report(stage+' '+size+piece+transfer+retry);
   }
   function gameName(path){
     const card=games.find(a=>a.dataset.path==='/' +path)||games.find(a=>path?.startsWith('play/'+a.dataset.pack+'/'));
@@ -318,7 +319,7 @@ copyButton.onclick=async()=>{
   }
   function failure(info){
     const reason=info.error||info.message;
-    const file=info.path?gameName(info.path)+' · ':'';
+    const file=info.path?gameName(info.path)+(info.part?' 第 '+info.part+' 段':'')+' · ':'';
     if(reason==='quota'||info.kind==='QuotaExceededError')return '本机空间不足，请腾出空间后继续下载';
     if(info.kind==='SecurityError'||info.name==='SecurityError')return '无法使用本机存储，请在 Safari 普通窗口打开';
     if(!navigator.onLine)return '当前离线 · 联网后可继续下载';
@@ -551,8 +552,8 @@ copyButton.onclick=async()=>{
           meter.max=data.totalBytes||data.total;
           meter.value=data.savedBytes??data.progress;
           const percent=Math.floor(100*meter.position);
-          text.textContent=title+' · '+percent+'%'+(data.parts?' · '+data.part+'/'+data.parts+' 段':'')+
-            (data.attempt?' · 自动重试':'');
+          text.textContent=title+' · '+percent+'%'+(data.parts?' · '+(data.done??data.part)+'/'+data.parts+' 段':'')+
+            (data.received?' · '+Math.ceil(data.received/1024)+' KB':'')+(data.attempt?' · 自动重试':'');
         });
         if(!busy)render(info);else markSaved(info.packs||saved);
         if(request!==launchId)return;
