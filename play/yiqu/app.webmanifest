@@ -1,0 +1,16 @@
+{
+  "id": "./index.html",
+  "name": "益趣思维",
+  "short_name": "益趣思维",
+  "description": "十款益智小游戏的离线游戏大厅。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4e9",
+  "theme_color": "#f6f4e9",
+  "icons": [
+    {"src":"./app-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./app-512.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

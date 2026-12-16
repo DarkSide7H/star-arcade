@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4e9">
+  <meta name="description" content="益趣思维游戏大厅。数感、记忆、逻辑与规划，整套游戏可离线游玩。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="益趣思维">
+  <link rel="icon" href="./app-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./app-180.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>益趣思维</title>
+  <script src="./offline.js" defer></script>
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="#lobby" aria-label="益趣思维游戏大厅"><img src="./brand.webp" width="42" height="42" alt=""><b>益趣思维</b></a>
+    <div class="top-actions">
+      <span class="offline-status" id="offline-status" role="status" hidden></span>
+      <button type="button" class="quiet" id="offline-retry" hidden>重新下载</button>
+      <button type="button" class="quiet" id="install-help">安装到主屏幕</button>
+    </div>
+  </header>
+  <main class="wrap" id="app"></main>
+  <dialog id="modal" aria-labelledby="modal-title"><h2 id="modal-title"></h2><p id="modal-copy"></p><div class="actions" id="modal-actions"></div></dialog>
+  <noscript><p class="wrap">请启用 JavaScript 进入游戏大厅。</p></noscript>
+</body>
+</html>
