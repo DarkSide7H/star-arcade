@@ -63,6 +63,23 @@ summary{cursor:pointer;font-weight:bold}
 #saves [hidden]{display:none}
 #saveInfo{background:#e1f6ed;border-radius:12px;padding:12px;white-space:pre-line}
 @media(max-width:620px){header{flex-wrap:wrap;gap:12px}h1{width:100%;justify-content:center}#manage{margin:0}header button{justify-content:center;flex:1;min-height:42px}}
+/* Keep the last launch button above the phone's browser controls. */
+@media (max-width:620px) and (orientation:portrait){
+  main{padding-bottom:72px;padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),min(48px,100lvh - 100svh)))}
+}
+@media (orientation:landscape) and (max-height:500px){
+  footer{margin-top:20px;font-size:13px}
+  main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+  section a{min-height:164px;aspect-ratio:2.12;padding:4%;max-height:calc(100vh - 104px);max-height:max(164px,100svh - 104px - env(safe-area-inset-bottom,0px))}
+  section h2{font-size:23px;margin-top:5px}
+  section small{font-size:13px;margin:4px 0 12px}
+  section a>span{font-size:14px;padding:7px 14px}
+}
+@media (orientation:landscape) and (min-width:660px) and (max-width:830px) and (max-height:500px){
+  main{max-width:none}
+  section{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section a{aspect-ratio:2}
+}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <path id="spark" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14" fill="white"/>
