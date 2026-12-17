@@ -293,7 +293,14 @@ copyButton.onclick=async()=>{
     card.dataset.path=card.pathname.slice(12);
     card.href='/star-arcade/#game='+card.dataset.path;
   }
-  const frame=$('player'), panel=$('stage');
+  const template=$('player'), panel=$('stage');
+  template.remove();
+  // Only the shell owns navigation. Navigating a reused iframe to about:blank
+  // creates an extra back step on the next launch.
+  function discardPlayer(){
+    const player=$('player');
+    if(player){player.onload=null;player.remove()}
+  }
   let active, busy=false, ready=false, saved=[], starting, timer;
   function report(text){msg.textContent=text}
   let preparing=true;
@@ -446,7 +453,7 @@ copyButton.onclick=async()=>{
   function leave(){
     launchId++;
     $('launching').hidden=true;
-    frame.onload=null;clearTimeout(fallbackTimer);frame.src='about:blank';panel.hidden=true;
+    clearTimeout(fallbackTimer);panel.hidden=true;discardPlayer();
     document.body.style.overflow='';
     if(sessionStorage.getItem('arcade-update')){sessionStorage.removeItem('arcade-update');location.reload()}
     else if(active&&!busy)query().then(info=>{if(!busy)render(info)}).catch(()=>{});
@@ -518,7 +525,9 @@ copyButton.onclick=async()=>{
     return true;
   }
   function returnHome(){
-    history.replaceState(null,'',location.pathname);
+    if(history.state?.game){history.back();return}
+    // A direct link has no preceding lobby entry.
+    history.replaceState(null,'',location.pathname+location.search);
     leave();
   }
   async function open(a){
@@ -527,13 +536,14 @@ copyButton.onclick=async()=>{
     const text=$('launchText'),meter=$('launchProgress'),retry=$('launchRetry');
     panel.hidden=false;
     document.body.style.overflow='hidden';
+    discardPlayer();
+    const frame=template.cloneNode(false);
     frame.title=title;
     text.textContent='正在进入'+title;
     meter.hidden=false;meter.removeAttribute('value');retry.hidden=true;
     $('launching').hidden=false;
     $('exit').hidden=false;
     clearTimeout(fallbackTimer);
-    frame.onload=null;
     function failed(message){
       if(request!==launchId)return;
       clearTimeout(fallbackTimer);
@@ -573,6 +583,7 @@ copyButton.onclick=async()=>{
       frame.focus();
     };
     frame.src='/star-arcade'+a.dataset.path;
+    $('launching').before(frame);
   }
   const selected=()=>games.find(a=>location.hash==='#game='+a.dataset.path);
   for(const a of games)a.addEventListener('click',e=>{
