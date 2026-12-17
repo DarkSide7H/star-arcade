@@ -49,7 +49,20 @@ header{margin-bottom:18px}
 details{font-size:14px;line-height:1.7;margin:-9px 4px 18px;color:#35516a}
 summary{cursor:pointer;font-weight:bold}
 html.in-game,html.in-game body{background:#08142e;overflow:hidden;overscroll-behavior:none}
-html.in-game body>main{visibility:hidden}
+html.in-game #lobby{visibility:hidden}
+/* The installed app can report a layout viewport taller than its display.
+   Keep scrolling inside the visible lobby, separate from the game frame. */
+html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavior:none}
+.installed #lobby{
+  position:fixed;inset:0 0 auto;height:100%;height:100dvh;max-height:var(--lobby-height,100%);
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;
+  scroll-padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+}
+.installed #lobby main{
+  padding-top:max(24px,min(6svh,72px),env(safe-area-inset-top,0px));
+  padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));
+}
+.installed #lobby footer{margin-top:24px}
 #stage:not([hidden]){position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;z-index:4;background:#13283e}
 #player{position:absolute;inset:0;min-width:0;min-height:0;max-width:100%;max-height:100%;display:block;width:100%;height:100%;border:0}
 #exit{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2}
@@ -68,7 +81,7 @@ html.in-game body>main{visibility:hidden}
 #saves [hidden]{display:none}
 #saveInfo{background:#e1f6ed;border-radius:12px;padding:12px;white-space:pre-line}
 @media(max-width:620px){header{flex-wrap:wrap;gap:12px}h1{width:100%;justify-content:center}#manage{margin:0}header button{justify-content:center;flex:1;min-height:42px}}
-/* Keep the last launch button above the phone's browser controls. */
+/* Give the browser layout room for its controls. */
 @media (max-width:620px) and (orientation:portrait){
   main{padding-bottom:72px;padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),min(48px,100lvh - 100svh)))}
 }
@@ -101,7 +114,7 @@ html.in-game body>main{visibility:hidden}
 <path d="M69 0Q82-35 136-3Q109 14 69 0Z" fill="#42d5fa"/><path d="M85-8l14-3" stroke="white" stroke-linecap="round"/>
 <path d="M25-7L-3-38 13-40 61-5Z" fill="var(--trim)"/>
 </g></defs></svg>
-<main><header><h1><img class="mascot" src="/star-arcade/icon-192.png" alt="">聿珩游戏城</h1>
+<div id="lobby"><main><header><h1><img class="mascot" src="/star-arcade/icon-192.png" alt="">聿珩游戏城</h1>
 <button id="manage" aria-haspopup="dialog">存档管理</button>
 <button id="copy" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 6V5Q15 3 13 3H5Q3 3 3 5V13Q3 15 6 15"/></svg><strong>复制链接</strong></button></header>
 <dialog id="saves" aria-labelledby="saveTitle">
@@ -169,7 +182,7 @@ html.in-game body>main{visibility:hidden}
 <b>赛车竞速</b><h2>炫卡飞车</h2><small>改装赛车，漂移过弯</small><span>开始游戏</span></a>
 <a style="--bg:#a7e5ff;--trim:#2068f5" data-pack="sky" href="/star-arcade/play/sky/index.html">
 <svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><circle cx="389" cy="110" r="88" fill="#79c9ff"/><use href="#cloud" x="224" y="63"/><use href="#cloud" x="413" y="190"/><path d="M165 250L365 108M234 250L394 119" stroke="white" stroke-width="7" opacity=".7"/><use href="#jet" transform="translate(296 158) rotate(-33) scale(1.13)"/><use href="#spark" x="461" y="117"/><use href="#spark" x="310" y="43"/></svg>
-<b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section><footer>收藏本页，随时回来玩</footer></main>
+<b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section><footer>收藏本页，随时回来玩</footer></main></div>
 <div id="stage" hidden><button id="exit" hidden>‹ 回游戏城</button><iframe id="player" scrolling="no" title="游戏" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe><div id="launching" hidden role="status"><strong id="launchText"></strong><progress id="launchProgress" aria-label="游戏加载进度"></progress><button hidden id="launchRetry">继续下载</button></div></div>
 <script>
 const copyButton=document.querySelector('#copy');
@@ -318,6 +331,24 @@ copyButton.onclick=async()=>{
   }
   const template=$('player'), panel=$('stage');
   template.remove();
+  const lobby=$('lobby');
+  const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+  if(installed){
+    document.documentElement.classList.add('installed');
+    function sizeLobby(){
+      // Some iOS versions expose screen dimensions in portrait even after rotation.
+      const portrait=matchMedia('(orientation: portrait)').matches;
+      const limit=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+      const view=window.visualViewport;
+      const height=Math.min(innerHeight,document.documentElement.clientHeight||Infinity,
+        view&&view.scale===1&&view.height>0?view.height:Infinity,limit||Infinity);
+      if(height>0)lobby.style.setProperty('--lobby-height',Math.floor(height)+'px');
+    }
+    sizeLobby();
+    for(const event of ['resize','pageshow','orientationchange'])addEventListener(event,sizeLobby);
+    window.visualViewport?.addEventListener('resize',sizeLobby);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)sizeLobby()});
+  }
   // An embedded game sees only its layout viewport. Fit its surface to the
   // visible rectangle, including after a standalone rotation or page zoom.
   function fit(){
