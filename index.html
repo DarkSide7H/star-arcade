@@ -45,8 +45,10 @@ header{margin-bottom:18px}
 @keyframes checking{to{background-position:-65% 0}}
 details{font-size:14px;line-height:1.7;margin:-9px 4px 18px;color:#35516a}
 summary{cursor:pointer;font-weight:bold}
-#stage:not([hidden]){position:fixed;inset:0;z-index:4;background:#13283e}
-#player{display:block;width:100%;height:100%;border:0}
+html.in-game,html.in-game body{background:#08142e;overflow:hidden;overscroll-behavior:none}
+html.in-game body>main{visibility:hidden}
+#stage:not([hidden]){position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;z-index:4;background:#13283e}
+#player{position:absolute;inset:0;min-width:0;min-height:0;max-width:100%;max-height:100%;display:block;width:100%;height:100%;border:0}
 #exit{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2}
 #exit[hidden],#launchRetry[hidden],#launchProgress[hidden]{display:none}
 @media(max-width:600px){#offline{padding:12px;gap:6px}#offline svg{display:none}#offline p{font-size:12px}#download{font-size:13px;padding:6px 10px}#offline strong{font-size:14px}}
@@ -111,10 +113,10 @@ summary{cursor:pointer;font-weight:bold}
 </dialog>
 <div id="offline">
 <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#172e46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#a5eed5" d="M10 29a8 8 0 0 1-1-16 12 12 0 0 1 23 2 7 7 0 0 1-1 14Z"/><path d="M20 15v20m-6-6 6 6 6-6"/></svg>
-<div><strong>离线游戏包 · 约 18.2 MB</strong><p role="status" id="downloadState">正在准备离线服务…</p><progress id="meter" aria-label="离线准备进度"></progress></div>
+<div><strong>离线游戏包 · 约 14.5 MB</strong><p role="status" id="downloadState">正在准备离线服务…</p><progress id="meter" aria-label="离线准备进度"></progress></div>
 <button id="download">下载全部游戏</button></div>
 <details><summary>如何在 iPad 上离线玩？</summary>用 Safari 打开此页，轻点分享 → 添加到主屏幕。如有“作为网页 App 打开”，请开启。然后从主屏幕打开游戏城，联网点“下载全部游戏”，等到显示“全部已下载”再断网。<br>进度保存在当前浏览器或主屏幕应用中，跨设备请使用存档管理。清除网站数据会删除存档和离线包，设备空间不足时可能需要重新下载。</details>
-<div id="stage" hidden><button id="exit" hidden>‹ 回游戏城</button><iframe id="player" title="游戏" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe><div id="launching" hidden role="status"><strong id="launchText"></strong><progress id="launchProgress" aria-label="游戏加载进度"></progress><button hidden id="launchRetry">继续下载</button></div></div>
+
 <section aria-label="选择游戏">
 <a style="--bg:#ffcedc" data-pack="yiqu" href="/star-arcade/play/yiqu/index.html">
 <svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
@@ -165,6 +167,7 @@ summary{cursor:pointer;font-weight:bold}
 <a style="--bg:#a7e5ff;--trim:#2068f5" data-pack="sky" href="/star-arcade/play/sky/index.html">
 <svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><circle cx="389" cy="110" r="88" fill="#79c9ff"/><use href="#cloud" x="224" y="63"/><use href="#cloud" x="413" y="190"/><path d="M165 250L365 108M234 250L394 119" stroke="white" stroke-width="7" opacity=".7"/><use href="#jet" transform="translate(296 158) rotate(-33) scale(1.13)"/><use href="#spark" x="461" y="117"/><use href="#spark" x="310" y="43"/></svg>
 <b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section><footer>收藏本页，随时回来玩</footer></main>
+<div id="stage" hidden><button id="exit" hidden>‹ 回游戏城</button><iframe id="player" scrolling="no" title="游戏" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe><div id="launching" hidden role="status"><strong id="launchText"></strong><progress id="launchProgress" aria-label="游戏加载进度"></progress><button hidden id="launchRetry">继续下载</button></div></div>
 <script>
 const copyButton=document.querySelector('#copy');
 let reset;
@@ -312,6 +315,22 @@ copyButton.onclick=async()=>{
   }
   const template=$('player'), panel=$('stage');
   template.remove();
+  // An embedded game sees only its layout viewport. Fit its surface to the
+  // visible rectangle, including after a standalone rotation or page zoom.
+  function fit(){
+    if(panel.hidden)return;
+    const v=window.visualViewport;
+    const w=Math.min(v?.width||innerWidth,document.documentElement.clientWidth||innerWidth);
+    const h=Math.min(v?.height||innerHeight,document.documentElement.clientHeight||innerHeight);
+    const scale=panel.dataset.game==='racer'?Math.min(1,Math.min(w,h)/320):1;
+    Object.assign(panel.style,{left:(v?.offsetLeft||0)+'px',top:(v?.offsetTop||0)+'px',
+      width:Math.floor(w/scale)+'px',height:Math.floor(h/scale)+'px',
+      transform:scale<1?'scale('+scale+')':'none'});
+  }
+  for(const target of [window,window.visualViewport])target?.addEventListener('resize',fit);
+  window.visualViewport?.addEventListener('scroll',fit);
+  addEventListener('pageshow',fit);
+  addEventListener('orientationchange',()=>{fit();setTimeout(fit,350)});
   // Only the shell owns navigation. Navigating a reused iframe to about:blank
   // creates an extra back step on the next launch.
   function discardPlayer(){
@@ -338,6 +357,7 @@ copyButton.onclick=async()=>{
     report(stage+' '+size+piece+transfer+retry);
   }
   function gameName(path){
+    if(path?.startsWith('play/yiqu/media/'))return '山海经';
     const card=games.find(a=>a.dataset.path==='/' +path)||games.find(a=>path?.startsWith('play/'+a.dataset.pack+'/'));
     return card?.querySelector('h2')?.textContent||'游戏城';
   }
@@ -371,13 +391,13 @@ copyButton.onclick=async()=>{
       a.querySelector('span').textContent=cached?'离线可玩':'开始游戏';
     }
   }
-  function query(download,show=data=>progress(data,'已保存')){
+  function query(download,show=data=>progress(data,'已保存'),launch=false){
     return new Promise((resolve,reject)=>{
       const pipe=new MessageChannel();
       let timeout;
       function reset(){
         clearTimeout(timeout);
-        timeout=setTimeout(()=>{pipe.port1.close();reject(Error('timeout'))},download?48000:9000);
+        timeout=setTimeout(()=>{pipe.port1.close();reject(Error('timeout'))},download?85000:9000);
       }
       reset();
       pipe.port1.onmessage=({data})=>{
@@ -388,7 +408,7 @@ copyButton.onclick=async()=>{
         }
         clearTimeout(timeout);pipe.port1.close();resolve(data);
       };
-      try{(sw.controller||active).postMessage({download},[pipe.port2])}
+      try{(sw.controller||active).postMessage({download,launch},[pipe.port2])}
       catch(err){clearTimeout(timeout);pipe.port1.close();reject(err)}
     });
   }
@@ -408,7 +428,7 @@ copyButton.onclick=async()=>{
       active=reg.active||(await bounded(sw.ready,12000)).active;
     }
     preparing=false;
-    active.postMessage({artwork:true});
+    setTimeout(()=>{if(!busy&&panel.hidden)active?.postMessage({artwork:true})},4000);
     if(!busy){
       pending('正在核对已下载的游戏…');
       const info=await query();
@@ -471,7 +491,7 @@ copyButton.onclick=async()=>{
     launchId++;
     $('launching').hidden=true;
     clearTimeout(fallbackTimer);panel.hidden=true;discardPlayer();
-    document.body.style.overflow='';
+    document.documentElement.classList.remove('in-game');document.body.style.overflow='';
     if(sessionStorage.getItem('arcade-update')){sessionStorage.removeItem('arcade-update');location.reload()}
     else if(active&&!busy)query().then(info=>{if(!busy)render(info)}).catch(()=>{});
   }
@@ -552,7 +572,7 @@ copyButton.onclick=async()=>{
     const title=a.querySelector('h2').textContent;
     const text=$('launchText'),meter=$('launchProgress'),retry=$('launchRetry');
     panel.hidden=false;
-    document.body.style.overflow='hidden';
+    document.documentElement.classList.add('in-game');document.body.style.overflow='hidden';panel.dataset.game=a.dataset.pack;fit();
     discardPlayer();
     const frame=template.cloneNode(false);
     frame.title=title;
@@ -581,10 +601,10 @@ copyButton.onclick=async()=>{
           const percent=Math.floor(100*meter.position);
           text.textContent=title+' · '+percent+'%'+(data.parts?' · '+(data.done??data.part)+'/'+data.parts+' 段':'')+
             (data.received?' · '+Math.ceil(data.received/1024)+' KB':'')+(data.attempt?' · 自动重试':'');
-        });
+        },true);
         if(!busy)render(info);else markSaved(info.packs||saved);
         if(request!==launchId)return;
-        if(!info.packs?.includes(a.dataset.pack))return failed(failure(info));
+        if(!(info.playable||info.packs)?.includes(a.dataset.pack))return failed(failure(info));
         text.textContent='正在启动'+title;
       }catch(err){return failed(failure(err))}
     }
@@ -597,7 +617,7 @@ copyButton.onclick=async()=>{
       clearTimeout(fallbackTimer);
       $('launching').hidden=true;
       $('exit').hidden=mountHome(doc,a.dataset.pack);
-      frame.focus();
+      frame.focus({preventScroll:true});fit();
     };
     frame.src='/star-arcade'+a.dataset.path;
     $('launching').before(frame);
@@ -626,6 +646,7 @@ copyButton.onclick=async()=>{
     }
     controlled=true;
   });
+  sw.addEventListener('message',e=>{if(e.data?.refreshed&&!busy)query().then(info=>{if(!busy)render(info)}).catch(()=>{})});
   starting=init();
   starting.then(()=>controlledAtStart&&update()).catch(err=>{
     if(!busy){
