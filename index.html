@@ -13,9 +13,12 @@ main{width:min(1050px,92%);margin:auto;padding:clamp(24px,6vh,72px) 0 32px}heade
 #launching{justify-items:center;text-align:center;padding:0 16px}
 #launchProgress{width:min(68vw,360px);height:12px;accent-color:#19896f}
 #launchRetry{pointer-events:auto;background:#ffda63;padding:12px 24px}
-#launching:before{content:"";display:block;width:110px;height:110px;background:url(/star-arcade/mecha-strip.png) 0 0 / 300% 200% no-repeat}
+#launching:before{content:"";display:block;width:110px;height:110px;background:url(/star-arcade/icon-192.png) center/contain no-repeat}
+#launching.warm:before{background:url(/star-arcade/mecha-strip.png) 0 0 / 300% 200% no-repeat}
 @media(prefers-reduced-motion:no-preference){
- #launching:before{animation:cheer 1.15s steps(1,end) infinite}
+ #launching:before{animation:rise 1s ease-in-out alternate infinite}
+ @keyframes rise{to{transform:translateY(-6px)}}
+ #launching.warm:before{animation:cheer 1.15s steps(1,end) infinite}
  @keyframes cheer{
   0%,100%{background-position:0 0}
   15%{background-position:50% 0}
@@ -347,10 +350,10 @@ copyButton.onclick=async()=>{
     if(data.packs?.length)markSaved([...new Set([...saved,...data.packs])]);
     bar.hidden=false;
     bar.max=data.totalBytes||data.total;
-    bar.value=data.savedBytes??data.progress;
+    bar.value=data.loadedBytes??data.savedBytes??data.progress;
     const label=data.path?gameName(data.path):'';
     const piece=data.parts?' · '+label+' '+(data.done??data.part)+'/'+data.parts+' 段':label?' · '+label:'';
-    const transfer=data.received?' · 接收中 '+Math.ceil(data.received/1024)+' KB':'';
+    const transfer=data.received?' · 接收中':'';
     const retry=data.attempt?(data.parts?' · 自动重试':' · 重试 '+data.attempt+'/2'):'';
     const mb=n=>(n/1e6).toFixed(1);
     const size=data.totalBytes?mb(data.savedBytes)+' / '+mb(data.totalBytes)+' MB':data.progress+'/'+data.total;
@@ -578,6 +581,7 @@ copyButton.onclick=async()=>{
     frame.title=title;
     text.textContent='正在进入'+title;
     meter.hidden=false;meter.removeAttribute('value');retry.hidden=true;
+    $('launching').classList.toggle('warm',saved.includes(a.dataset.pack));
     $('launching').hidden=false;
     $('exit').hidden=false;
     clearTimeout(fallbackTimer);
@@ -597,10 +601,10 @@ copyButton.onclick=async()=>{
         const info=await query(navigator.onLine?a.dataset.pack:undefined,data=>{
           if(request!==launchId)return;
           meter.max=data.totalBytes||data.total;
-          meter.value=data.savedBytes??data.progress;
+          meter.value=data.loadedBytes??data.savedBytes??data.progress;
           const percent=Math.floor(100*meter.position);
           text.textContent=title+' · '+percent+'%'+(data.parts?' · '+(data.done??data.part)+'/'+data.parts+' 段':'')+
-            (data.received?' · '+Math.ceil(data.received/1024)+' KB':'')+(data.attempt?' · 自动重试':'');
+            (data.received&&data.loadedBytes==null?' · 接收中':'')+(data.attempt?' · 自动重试':'');
         },true);
         if(!busy)render(info);else markSaved(info.packs||saved);
         if(request!==launchId)return;
