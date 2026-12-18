@@ -98,6 +98,24 @@ html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavi
   section{grid-template-columns:repeat(2,minmax(0,1fr))}
   section a{aspect-ratio:2}
 }
+#family{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#d9f6ed;border:2px solid #172e46;box-shadow:0 3px #172e46;border-radius:21px;padding:12px 16px;margin-bottom:16px}
+#rule{font-size:13px;margin-top:3px}
+#parents{flex:none;background:white}
+#parentBox,#rest{border:3px solid #172e46;border-radius:24px;width:min(92vw,430px);max-height:90dvh;color:inherit;background:#fffaf1;padding:20px;box-shadow:0 5px #172e46}
+#parentBox::backdrop,#rest::backdrop{background:#14263fb3}
+#parentBox h2,#rest h2{font-size:23px;margin:4px 0 16px}
+#parentBox label{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;gap:6px;margin:8px 0}
+#parentBox input{min-width:0;width:120px;padding:7px;border:1px solid #78889a;background:#fff;border-radius:9px;color:#172e46;font:16px system-ui;text-align:center}
+#parentBox input[type=checkbox]{width:24px;height:24px;accent-color:#167660}
+#parentBox p,#rest p{font-size:14px;line-height:1.6;margin:12px 0}
+#parentBox form button,#rest button{width:100%;justify-content:center;background:#ffda63;margin:6px 0}
+#parentBox #reward{background:#a5eed5}
+#parentBox [hidden],#parentNote:empty{display:none}
+#parentNote{color:#a63720}
+#closeParent{float:right;padding:6px 14px}
+#rest{text-align:center}
+#reminder{position:fixed;top:12%;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:20px;z-index:20;background:#172e46;color:white;pointer-events:none;text-align:center;width:max-content;max-width:88vw}
+section a[aria-disabled=true]{filter:saturate(.4)}
 </style>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
 <path id="spark" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14" fill="white"/>
@@ -117,6 +135,32 @@ html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavi
 <div id="lobby"><main><header><h1><img class="mascot" src="/star-arcade/icon-192.png" alt="">聿珩游戏城</h1>
 <button id="manage" aria-haspopup="dialog">存档管理</button>
 <button id="copy" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 6V5Q15 3 13 3H5Q3 3 3 5V13Q3 15 6 15"/></svg><strong>复制链接</strong></button></header>
+<div id="family"><div><strong id="balance">健康游戏</strong><div id="rule">由家长安排游戏和休息时间</div></div><button id="parents">家长设置</button></div>
+<dialog id="parentBox" aria-labelledby="parentTitle">
+<button id="closeParent" aria-label="关闭">关闭</button><h2 id="parentTitle">家长设置</h2>
+<form id="unlock">
+<p id="pinHelp"></p>
+<label>家长密码<input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="4 位数字" autocomplete="off"></label>
+<label id="confirmRow">再输一次<input id="confirmPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+<button id="unlockBtn">下一步</button>
+</form>
+<form id="limits" hidden>
+<label>启用健康游戏<input type="checkbox" id="enabled"></label>
+<label>每天共玩（分钟）<input id="daily" type="number" min="1" max="1440" required></label>
+<label>每次最多（分钟）<input id="session" type="number" min="1" max="1440" required></label>
+<label>休息时长（分钟）<input id="pause" type="number" min="1" max="1440" required></label>
+<label>开放时间<input id="from" type="time" required></label>
+<label>结束时间<input id="to" type="time" required></label>
+<label>益趣思维、滴答小钟表也计时<input id="puzzle" type="checkbox"></label>
+<p>按本机时间，每天零点刷新总时长。换游戏接着计时，休息够了再开新一轮。未计时的游戏仍遵守开放时段。</p>
+<label>修改密码<input id="newPin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="留空不改" autocomplete="off"></label>
+<button id="apply">保存设置</button>
+<button id="reward" type="button">奖励 10 分钟</button>
+<p id="rewardHelp">奖励会增加今天和本轮的额度，休息中也能再玩 10 分钟。开放时段不变。</p>
+</form>
+<p id="parentNote" role="status"></p>
+</dialog>
+<dialog id="rest" aria-labelledby="restTitle"><img src="/star-arcade/icon-192.png" width="82" height="82" alt=""><h2 id="restTitle">小蓝机甲充电中</h2><p id="reason"></p><button id="restOK">知道啦</button></dialog>
 <dialog id="saves" aria-labelledby="saveTitle">
 <button id="dismiss">关闭</button><h2 id="saveTitle">存档管理</h2>
 <p>只备份当前游戏城的进度与设置。换设备前，先导出并保存到“文件”。</p>
@@ -183,7 +227,7 @@ html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavi
 <a style="--bg:#a7e5ff;--trim:#2068f5" data-pack="sky" href="/star-arcade/play/sky/index.html">
 <svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><circle cx="389" cy="110" r="88" fill="#79c9ff"/><use href="#cloud" x="224" y="63"/><use href="#cloud" x="413" y="190"/><path d="M165 250L365 108M234 250L394 119" stroke="white" stroke-width="7" opacity=".7"/><use href="#jet" transform="translate(296 158) rotate(-33) scale(1.13)"/><use href="#spark" x="461" y="117"/><use href="#spark" x="310" y="43"/></svg>
 <b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section><footer>收藏本页，随时回来玩</footer></main></div>
-<div id="stage" hidden><button id="exit" hidden>‹ 回游戏城</button><iframe id="player" scrolling="no" title="游戏" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe><div id="launching" hidden role="status"><strong id="launchText"></strong><progress id="launchProgress" aria-label="游戏加载进度"></progress><button hidden id="launchRetry">继续下载</button></div></div>
+<div id="reminder" role="status" hidden></div><div id="stage" hidden><button id="exit" hidden>‹ 回游戏城</button><iframe id="player" scrolling="no" title="游戏" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe><div id="launching" hidden role="status"><strong id="launchText"></strong><progress id="launchProgress" aria-label="游戏加载进度"></progress><button hidden id="launchRetry">继续下载</button></div></div>
 <script>
 const copyButton=document.querySelector('#copy');
 let reset;
@@ -521,7 +565,180 @@ copyButton.onclick=async()=>{
   }
   btn.onclick=()=>ready?update(true):download('all');
   let fallbackTimer,launchId=0;
+  // The lobby owns the clock. Neither the PIN nor usage is part of game backups.
+  const familyKey='arcade.family.v1', usageKey='arcade.usage.v1', minute=60000;
+  const defaults={enabled:true,daily:60,session:30,pause:30,from:'08:00',to:'21:00',puzzle:true};
+  const box=$('parentBox'), note=$('parentNote'), rest=$('rest');
+  let playing=null,cursor=0,lastLeft=Infinity,toastTimer,authenticated=null,lockedCard=null;
+  const read=key=>JSON.parse(localStorage.getItem(key)||'null');
+  const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+  const two=n=>String(n).padStart(2,'0');
+  const clock=ms=>{const n=Math.ceil(ms/1000);return Math.floor(n/60)+'分'+two(n%60)+'秒'};
+  const counts=(cfg,a)=>cfg.puzzle||!['clock','yiqu'].includes(a.dataset.pack);
+  function usage(cfg,now){
+    const d=new Date(now),day=d.toDateString();
+    const u=read(usageKey)||{last:0,round:0,extra:0};
+    if(u.day!==day)Object.assign(u,{day,used:0,bonus:0,extra:0});
+    if((cursor||now)-u.last>=cfg.pause*minute){u.round=0;u.extra=0}
+    return u;
+  }
+  function budget(cfg,u,now){
+    const d=new Date(now),hhmm=two(d.getHours())+':'+two(d.getMinutes());
+    const hours=cfg.from+'–'+cfg.to;
+    const off=cfg.from<cfg.to?hhmm<cfg.from||hhmm>=cfg.to:hhmm>=cfg.to&&hhmm<cfg.from;
+    const daily=(cfg.daily+u.bonus)*minute-u.used,round=(cfg.session+u.extra)*minute-u.round;
+    const end=new Date(now),[h,m]=cfg.to.split(':').map(Number);
+    end.setHours(h,m,0,0);
+    if(end<=now)end.setDate(end.getDate()+1);
+    const closed=off?'开放时间为 '+hours:'';
+    const reason=closed||(daily<=0?'今天的游戏时间用完啦，明天再来吧！':
+      round<=0?'还要休息 '+clock(u.last+cfg.pause*minute-now):'');
+    return {closed,reason,hours,daily,leftHours:end-now,left:Math.min(daily,round,end-now)};
+  }
+  function remind(text){
+    clearTimeout(toastTimer);
+    $('reminder').textContent=text;$('reminder').hidden=false;
+    toastTimer=setTimeout(()=>$('reminder').hidden=true,4200);
+  }
+  function refresh(){
+    const now=Date.now();
+    try{
+      const cfg=read(familyKey);
+      if(!cfg?.enabled){cursor=0;return null}
+      const u=usage(cfg,now);
+      if(playing&&counts(cfg,playing)){
+        // Overlapping visible windows count only the portion not already recorded.
+        if(cursor&&now>Math.max(cursor,u.last)){
+          const start=Math.max(cursor,u.last,new Date(now).setHours(0,0,0,0));
+          const before=budget(cfg,u,start);
+          const delta=before.reason?0:Math.min(now-start,before.left);
+          if(delta>0){
+            u.last=start+delta;u.used+=delta;u.round+=delta;write(usageKey,u);
+          }
+        }
+        cursor=document.hidden?0:now;
+      }else cursor=0;
+      return {cfg,...budget(cfg,u,now)};
+    }catch{return {closed:'无法读取本机设置，请检查浏览器存储权限',reason:'本机存储不可用'}}
+  }
+  function blocked(state,a){
+    return state&&(state.closed||(counts(state.cfg,a)&&state.reason));
+  }
+  function stopClock(){
+    refresh();playing=null;cursor=0;lastLeft=Infinity;$('reminder').hidden=true;
+  }
+  function showRest(card,message){
+    lockedCard=card;$('reason').textContent=message;
+    if(!rest.open)rest.showModal();
+  }
+  function tick(){
+    const state=refresh();
+    if(playing){
+      const reason=blocked(state,playing);
+      if(reason){
+        const card=playing;
+        history.replaceState(null,'',location.pathname+location.search);
+        leave();showRest(card,reason);return;
+      }
+      const left=!state?Infinity:counts(state.cfg,playing)?state.left:state.leftHours;
+      for(const n of [1,5]){
+        if(left<=n*minute&&lastLeft>n*minute){
+          remind('还剩 '+clock(left)+'，记得保存进度哦');break;
+        }
+      }
+      lastLeft=left;
+    }
+    if(!panel.hidden)return;
+    $('balance').textContent=!state?'健康游戏':state.reason||'本轮还可玩 '+clock(state.left);
+    $('rule').textContent=!state?'由家长安排游戏和休息时间':state.cfg?
+      '今日剩余 '+clock(Math.max(0,state.daily))+' · '+state.hours+(state.cfg.puzzle?'':' · 益智和钟表不计时'):state.closed;
+    for(const a of games){
+      const reason=blocked(state,a);
+      const label=reason?'休息中':saved.includes(a.dataset.pack)?'离线可玩':'开始游戏';
+      if(a.querySelector('span').textContent!==label)a.querySelector('span').textContent=label;
+      if(reason)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled');
+    }
+    if(rest.open){
+      const reason=blocked(state,lockedCard);
+      if(reason)$('reason').textContent=reason;else rest.close();
+    }
+  }
+  $('restOK').onclick=()=>rest.close();
+  $('closeParent').onclick=()=>box.close();
+  function lockSettings(){
+    authenticated=null;$('unlock').reset();$('limits').reset();$('limits').hidden=true;
+    $('unlock').hidden=false;note.textContent='';
+  }
+  box.onclose=lockSettings;
+  $('parents').onclick=()=>{
+    lockSettings();
+    let known;
+    try{known=!!read(familyKey)}catch{remind('请允许浏览器保存本机数据');return}
+    $('confirmRow').hidden=known;
+    $('pinHelp').textContent=known?'请输入家长密码。':'首次使用请自设 4 位数字密码。只对本机当前浏览器生效，请记好密码。';
+    box.showModal();$('pin').focus();
+  };
+  async function pinHash(pin,salt){
+    const bytes=s=>new TextEncoder().encode(s);
+    const key=await crypto.subtle.importKey('raw',bytes(pin),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:bytes(salt),iterations:150000,hash:'SHA-256'},key,256);
+    return btoa(String.fromCharCode(...new Uint8Array(bits)));
+  }
+  $('unlock').onsubmit=async e=>{
+    e.preventDefault();
+    const stored=read(familyKey),pin=$('pin').value;
+    if(!stored&&pin!==$('confirmPin').value){note.textContent='两次输入的密码不一致';return}
+    if(!crypto.subtle){note.textContent='请通过 HTTPS 打开游戏城';return}
+    const salt=stored?.salt||crypto.randomUUID();
+    $('unlockBtn').disabled=true;
+    try{
+      const hash=await pinHash(pin,salt);
+      if(!box.open||pin!==$('pin').value)return;
+      if(stored&&stored.hash!==hash){note.textContent='密码不对，请重试';$('pin').value='';return}
+      authenticated={salt,hash,original:JSON.stringify(stored)};
+      const cfg=stored||defaults;
+      for(const k in defaults)$(k)[typeof defaults[k]==='boolean'?'checked':'value']=cfg[k];
+      $('unlock').hidden=true;$('unlock').reset();$('limits').hidden=false;note.textContent='';
+      $('reward').hidden=$('rewardHelp').hidden=!stored?.enabled;
+      $('newPin').parentElement.hidden=!stored;
+    }catch{note.textContent='密码验证失败，请使用安全连接重试'}
+    finally{$('unlockBtn').disabled=false}
+  };
+  $('limits').onsubmit=async e=>{
+    e.preventDefault();
+    const auth=authenticated;
+    if(!auth)return;
+    const cfg={salt:auth.salt,hash:auth.hash};
+    for(const k in defaults){
+      const input=$(k);
+      cfg[k]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value;
+    }
+    if(cfg.from===cfg.to){note.textContent='开始和结束时间不能相同';return}
+    try{
+      if($('newPin').value)cfg.hash=await pinHash($('newPin').value,cfg.salt);
+      if(!box.open||auth!==authenticated||auth.original!==JSON.stringify(read(familyKey)))return;
+      write(familyKey,cfg);box.close();tick();remind('已保存家长设置');
+    }catch{note.textContent='设置未保存，请检查存储权限'}
+  };
+  $('reward').onclick=()=>{
+    const cfg=read(familyKey);
+    if(!cfg?.enabled||authenticated?.original!==JSON.stringify(cfg))return;
+    const u=usage(cfg,Date.now());u.bonus+=10;u.extra+=10;
+    try{write(usageKey,u)}catch{note.textContent='无法保存奖励，请检查存储空间';return}
+    box.close();tick();remind('已奖励 10 分钟');
+  };
+  addEventListener('storage',e=>{
+    if(e.key===familyKey&&box.open)box.close();
+    // Other game windows poll on their own tick; avoid a storage-event write loop.
+    if(e.key===familyKey||(e.key===usageKey&&!playing))tick();
+  });
+  addEventListener('pagehide',()=>{refresh();cursor=0;if(box.open)box.close()});
+  addEventListener('pageshow',tick);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.open)box.close();tick()});
+  setInterval(()=>{if(!document.hidden)tick()},1000);
+  tick();
   function leave(){
+    stopClock();
     launchId++;
     $('launching').hidden=true;
     clearTimeout(fallbackTimer);panel.hidden=true;discardPlayer();
@@ -602,6 +819,12 @@ copyButton.onclick=async()=>{
     leave();
   }
   async function open(a){
+    stopClock();
+    const denial=blocked(refresh(),a);
+    if(denial){
+      history.replaceState(null,'',location.pathname+location.search);
+      leave();showRest(a,denial);return;
+    }
     const request=++launchId;
     const title=a.querySelector('h2').textContent;
     const text=$('launchText'),meter=$('launchProgress'),retry=$('launchRetry');
@@ -653,6 +876,7 @@ copyButton.onclick=async()=>{
       $('launching').hidden=true;
       $('exit').hidden=mountHome(doc,a.dataset.pack);
       frame.focus({preventScroll:true});fit();
+      playing=a;tick();
     };
     frame.src='/star-arcade'+a.dataset.path;
     $('launching').before(frame);
@@ -661,6 +885,8 @@ copyButton.onclick=async()=>{
   for(const a of games)a.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey)return;
     e.preventDefault();
+    const denial=blocked(refresh(),a);
+    if(denial){showRest(a,denial);return}
     if(!navigator.onLine&&!preparing&&!busy&&!saved.includes(a.dataset.pack)){
       report('这个游戏还未下载，请联网后重试');$('offline').scrollIntoView();return;
     }
