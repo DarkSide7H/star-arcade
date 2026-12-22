@@ -273,15 +273,10 @@ copyButton.onclick=async()=>{
     return value!==null&&typeof value==='object'&&!Array.isArray(value);
   };
   const snapshot=()=>Object.fromEntries(Object.keys(localStorage).filter(game).sort().map(k=>[k,localStorage.getItem(k)]));
-  // A single reset on consolidation. Never tie this marker to a build number.
-  const resetKey='star-arcade.reset.20261216';
+  // Preserve existing saves even if an import omitted the old migration marker.
+  // A cached older shell may still read this flag after a rollback.
   try{
-    if(localStorage.getItem(resetKey)!=='done'){
-      for(const key of Object.keys(localStorage)){
-        if(game(key)||key==='star4.previous')localStorage.removeItem(key);
-      }
-      localStorage.setItem(resetKey,'done');
-    }
+    localStorage.setItem('star-arcade.reset.20261216','done');
   }catch{
     el('saveInfo').textContent='存储不可用，请检查浏览器设置。';
   }
