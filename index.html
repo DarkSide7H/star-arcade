@@ -410,14 +410,75 @@ copyButton.onclick=async()=>{
     const player=$('player');
     if(player){player.onload=null;player.remove()}
   }
-  let active, busy=false, ready=false, saved=[], starting, timer;
+  // A full pack includes optional media. A playable pack has its complete
+  // boot path. Until the worker answers, neither absence nor presence is known.
+  function packStatus(request){
+    let result, checking, generation=0;
+    const transfers=new Map();
+    function accept(info){
+      generation++;
+      result=info;
+      return result;
+    }
+    function state(key){
+      if(result?.packs?.includes(key))return 'complete';
+      if(result?.playable?.includes(key))return 'playable';
+      if(checking)return 'checking';
+      return Array.isArray(result?.packs)?'missing':'unknown';
+    }
+    function action(key,online){
+      const status=state(key);
+      if(status==='complete'||status==='playable')return 'open';
+      if(status==='checking'||status==='unknown')return 'check';
+      if(online)return 'download';
+      return transfers.size?'check':'blocked';
+    }
+    function check(){
+      if(checking)return checking;
+      const at=generation;
+      checking=Promise.resolve().then(request).then(info=>at===generation?accept(info):result,
+        error=>{
+          if(at!==generation)return result;
+          accept({error:error.message,kind:error.name});throw error;
+        }).finally(()=>{checking=null});
+      return checking;
+    }
+    // One worker transfer per key. A new launch replaces the old progress
+    // listener and sees the latest reading even during a long network wait.
+    function transfer(key,run,show){
+      let task=transfers.get(key);
+      if(!task){
+        task={};
+        transfers.set(key,task);
+        const notify=data=>{task.latest=data;task.show?.(data)};
+        task.promise=Promise.resolve().then(()=>run(notify)).then(accept)
+          .finally(()=>transfers.delete(key));
+      }
+      if(show){
+        task.show=show;
+        if(task.latest)show(task.latest);
+      }
+      return task.promise;
+    }
+    function progress(done){
+      if(!done?.length)return;
+      accept({...result,packs:[...new Set([...(result?.packs||[]),...done])],partial:true});
+    }
+    return {accept,state,check,action,transfer,progress,
+      get transferring(){return transfers.size>0},
+      get busy(){return transfers.has('all')},
+      get ready(){return !!result?.ready},
+      get info(){return result}
+    };
+  }
+  const packs=packStatus(async()=>{await connect();return query()});
+  let active, connecting, timer;
   function report(text){msg.textContent=text}
-  let preparing=true;
   function pending(text){
     bar.hidden=false;bar.removeAttribute('value');report(text);
   }
   function progress(data,stage){
-    if(data.packs?.length)markSaved([...new Set([...saved,...data.packs])]);
+    packs.progress(data.packs);
     bar.hidden=false;
     bar.max=data.totalBytes||data.total;
     bar.value=data.loadedBytes??data.savedBytes??data.progress;
@@ -448,23 +509,15 @@ copyButton.onclick=async()=>{
     return file+'下载中断，已保留下载进度';
   }
   function render(info){
-    preparing=false;
-    markSaved(info.packs||[]);
-    ready=!!info.ready;
-    const count=games.filter(a=>saved.includes(a.dataset.pack)).length;
+    const ready=packs.ready;
+    const count=games.filter(a=>packs.state(a.dataset.pack)==='complete').length;
+    updateCards(refresh());
     btn.disabled=false;
     btn.textContent=ready?'检查更新':info.error||info.partial?'继续下载':'下载全部游戏';
     report(ready?'全部已下载 · 可离线游玩':info.error?failure(info):count?'已下载 '+count+' / '+games.length+' 个入口':info.partial?'已保留部分文件，可从中断处继续':'首次下载请保持页面打开');
     bar.hidden=true;
   }
-  function markSaved(packs){
-    saved=packs;
-    for(const a of games){
-      const cached=saved.includes(a.dataset.pack);
-      a.querySelector('span').textContent=cached?'离线可玩':'开始游戏';
-    }
-  }
-  function query(download,show=data=>progress(data,'已保存'),launch=false){
+  function query(download,show=data=>progress(data,'已保存'),launch=false,worker=sw.controller||active){
     return new Promise((resolve,reject)=>{
       const pipe=new MessageChannel();
       let timeout;
@@ -481,7 +534,7 @@ copyButton.onclick=async()=>{
         }
         clearTimeout(timeout);pipe.port1.close();resolve(data);
       };
-      try{(sw.controller||active).postMessage({download,launch},[pipe.port2])}
+      try{worker.postMessage({download,launch},[pipe.port2])}
       catch(err){clearTimeout(timeout);pipe.port1.close();reject(err)}
     });
   }
@@ -491,21 +544,26 @@ copyButton.onclick=async()=>{
       id=setTimeout(()=>reject(Error('timeout')),ms);
     })]).finally(()=>clearTimeout(id));
   }
+  function connect(){
+    if(active?.state==='activated')return Promise.resolve();
+    if(!connecting)connecting=init().finally(()=>{connecting=null});
+    return connecting;
+  }
   async function init(){
-    preparing=true;
-    pending('正在检查离线服务…');
     active=sw.controller;
     if(!active||active.state==='redundant'){
       const reg=await bounded(sw.register('/star-arcade/sw.js',{updateViaCache:'none'}),20000);
       if(!reg.active&&reg.installing)await waitForInstall(reg.installing);
       active=reg.active||(await bounded(sw.ready,12000)).active;
     }
-    preparing=false;
-    setTimeout(()=>{if(!busy&&panel.hidden)active?.postMessage({artwork:true})},4000);
-    if(!busy){
-      pending('正在核对已下载的游戏…');
-      const info=await query();
-      if(!busy)render(info);
+    setTimeout(()=>{if(!packs.busy&&panel.hidden)active?.postMessage({artwork:true})},4000);
+  }
+  async function refreshPacks(){
+    try{
+      const info=await packs.check();
+      if(!packs.busy&&info===packs.info)render(info);
+    }catch(err){
+      if(!packs.busy)render({error:err.message,kind:err.name});
     }
   }
   function waitForInstall(worker){
@@ -523,7 +581,7 @@ copyButton.onclick=async()=>{
     });
   }
   async function update(manual=false){
-    if(!navigator.onLine||!sw.controller||busy||!panel.hidden){
+    if(!navigator.onLine||!sw.controller||packs.busy||!panel.hidden){
       if(manual&&!navigator.onLine)report('当前离线 · 已下载游戏可玩');
       return;
     }
@@ -536,29 +594,54 @@ copyButton.onclick=async()=>{
         report('正在下载更新，原版仍可玩');
         await waitForInstall(reg.installing);
       }else if(manual)report('已是最新版本 · 可离线游玩');
-    }catch{if(manual||ready)report('更新暂不可用，已保存的游戏仍可玩')}
+    }catch{if(manual||packs.ready)report('更新暂不可用，已保存的游戏仍可玩')}
   }
-  async function download(group){
-    if(busy)return;
-    busy=true;btn.disabled=true;
+  // An installing worker has already taken its cache snapshot. Queue new
+  // downloads on the replacement, or the old worker if installation fails.
+  async function transfer(group,show){
     try{
-      if(bar.hidden||!preparing)pending('正在连接离线服务…');
-      try{await starting}catch{await (starting=init())}
-      if(!active||active.state==='redundant')await (starting=init());
-      btn.disabled=true;
-      pending('正在核对下载进度…');
-      const info=await query(group);
+      return await packs.transfer(group,async notify=>{
+        try{await connect()}catch(err){
+          if(!navigator.onLine)throw err;
+          await connect();
+        }
+        const reg=await sw.getRegistration();
+        const next=reg?.installing||reg?.waiting||(reg?.active?.state==='activating'&&reg.active);
+        if(next){
+          try{await waitForInstall(next)}
+          catch(err){if(next.state!=='redundant')throw err}
+        }
+        active=reg?.active||sw.controller||active;
+        return query(group,notify,group!=='all',active);
+      },show);
+    }finally{reloadWhenIdle()}
+  }
+  function reloadWhenIdle(){
+    if(panel.hidden&&!packs.transferring&&sessionStorage.getItem('arcade-update')){
+      sessionStorage.removeItem('arcade-update');
+      location.reload();
+      return true;
+    }
+    return false;
+  }
+  async function download(){
+    if(packs.busy)return;
+    btn.disabled=true;
+    pending('正在核对下载进度…');
+    try{
+      const info=await transfer('all',data=>progress(data,'已保存'));
       render(info);
-      if(info.ready){
+      if(packs.ready){
         try{navigator.storage?.persist?.()?.catch(()=>{})}catch{}
       }
     }catch(err){
-      active=null;preparing=false;
+      active=null;
       report(failure(err));
       btn.textContent='继续下载';btn.disabled=false;bar.hidden=true;
-    }finally{busy=false}
+      refreshPacks();
+    }
   }
-  btn.onclick=()=>ready?update(true):download('all');
+  btn.onclick=()=>packs.ready?update(true):download();
   let fallbackTimer,launchId=0;
   // The lobby owns the clock. Neither the PIN nor usage is part of game backups.
   const familyKey='arcade.family.v1', usageKey='arcade.usage.v1', minute=60000;
@@ -626,6 +709,14 @@ copyButton.onclick=async()=>{
     lockedCard=card;$('reason').textContent=message;
     if(!rest.open)rest.showModal();
   }
+  function updateCards(state){
+    for(const a of games){
+      const reason=blocked(state,a);
+      const label=reason?'休息中':packs.state(a.dataset.pack)==='complete'?'离线可玩':packs.state(a.dataset.pack)==='playable'?'可玩 · 音频待下载':'开始游戏';
+      if(a.querySelector('span').textContent!==label)a.querySelector('span').textContent=label;
+      if(reason)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled');
+    }
+  }
   function tick(){
     const state=refresh();
     if(playing){
@@ -647,12 +738,7 @@ copyButton.onclick=async()=>{
     $('balance').textContent=!state?'健康游戏':state.reason||'本轮还可玩 '+clock(state.left);
     $('rule').textContent=!state?'由家长安排游戏和休息时间':state.cfg?
       '今日剩余 '+clock(Math.max(0,state.daily))+' · '+state.hours+(state.cfg.puzzle?'':' · 益智和钟表不计时'):state.closed;
-    for(const a of games){
-      const reason=blocked(state,a);
-      const label=reason?'休息中':saved.includes(a.dataset.pack)?'离线可玩':'开始游戏';
-      if(a.querySelector('span').textContent!==label)a.querySelector('span').textContent=label;
-      if(reason)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled');
-    }
+    updateCards(state);
     if(rest.open){
       const reason=blocked(state,lockedCard);
       if(reason)$('reason').textContent=reason;else rest.close();
@@ -738,8 +824,7 @@ copyButton.onclick=async()=>{
     $('launching').hidden=true;
     clearTimeout(fallbackTimer);panel.hidden=true;discardPlayer();
     document.documentElement.classList.remove('in-game');document.body.style.overflow='';
-    if(sessionStorage.getItem('arcade-update')){sessionStorage.removeItem('arcade-update');location.reload()}
-    else if(active&&!busy)query().then(info=>{if(!busy)render(info)}).catch(()=>{});
+    if(!reloadWhenIdle()&&active&&!packs.busy)refreshPacks();
   }
   // New games supply a native menu slot and can theme button.city-home.
   function mountHome(doc,pack){
@@ -830,7 +915,7 @@ copyButton.onclick=async()=>{
     frame.title=title;
     text.textContent='正在进入'+title;
     meter.hidden=false;meter.removeAttribute('value');retry.hidden=true;
-    $('launching').classList.toggle('warm',saved.includes(a.dataset.pack));
+    $('launching').classList.toggle('warm',packs.action(a.dataset.pack,navigator.onLine)==='open');
     $('launching').hidden=false;
     $('exit').hidden=false;
     clearTimeout(fallbackTimer);
@@ -842,22 +927,40 @@ copyButton.onclick=async()=>{
       meter.hidden=true;retry.hidden=false;
       retry.onclick=()=>open(a);
     }
-    if(sw&&!saved.includes(a.dataset.pack)){
+    if(sw){
+      const key=a.dataset.pack;
+      const decision=()=>packs.action(key,navigator.onLine);
       try{
-        // Join any ongoing pack transfer instead of opening a second large HTML download.
-        try{await starting}catch{await (starting=init())}
+        // A cold click shares startup's verdict. Never launch a second
+        // transfer just because the cache inventory was still pending.
+        if(decision()==='check'){
+          try{await packs.check()}catch{
+            if(request!==launchId)return;
+            if(!navigator.onLine)return failed('离线服务暂不可用，请重试');
+            try{
+              const info=await packs.check();
+              if(!packs.busy&&info===packs.info)render(info);
+            }catch{return failed('离线服务暂不可用，请重试')}
+          }
+        }
         if(request!==launchId)return;
-        const info=await query(navigator.onLine?a.dataset.pack:undefined,data=>{
+        const mode=decision();
+        if(mode==='download'){
+          const info=await transfer(key,data=>{
+            if(request!==launchId)return;
+            meter.max=data.totalBytes||data.total;
+            meter.value=data.loadedBytes??data.savedBytes??data.progress;
+            const percent=Math.floor(100*meter.position);
+            text.textContent=title+' · '+percent+'%'+(data.parts?' · '+(data.done??data.part)+'/'+data.parts+' 段':'')+
+              (data.received&&data.loadedBytes==null?' · 接收中':'')+(data.attempt?' · 自动重试':'');
+          });
+          if(!packs.busy&&info===packs.info)render(info);
           if(request!==launchId)return;
-          meter.max=data.totalBytes||data.total;
-          meter.value=data.loadedBytes??data.savedBytes??data.progress;
-          const percent=Math.floor(100*meter.position);
-          text.textContent=title+' · '+percent+'%'+(data.parts?' · '+(data.done??data.part)+'/'+data.parts+' 段':'')+
-            (data.received&&data.loadedBytes==null?' · 接收中':'')+(data.attempt?' · 自动重试':'');
-        },true);
-        if(!busy)render(info);else markSaved(info.packs||saved);
-        if(request!==launchId)return;
-        if(!(info.playable||info.packs)?.includes(a.dataset.pack))return failed(failure(info));
+        }else if(mode==='open'&&packs.state(key)==='playable'&&navigator.onLine&&!packs.busy){
+          // Ask the worker to resume optional audio without holding back play.
+          transfer(key).catch(()=>{});
+        }
+        if(decision()!=='open')return failed(failure(packs.info||{}));
         text.textContent='正在启动'+title;
       }catch(err){return failed(failure(err))}
     }
@@ -882,7 +985,7 @@ copyButton.onclick=async()=>{
     e.preventDefault();
     const denial=blocked(refresh(),a);
     if(denial){showRest(a,denial);return}
-    if(!navigator.onLine&&!preparing&&!busy&&!saved.includes(a.dataset.pack)){
+    if(packs.action(a.dataset.pack,navigator.onLine)==='blocked'){
       report('这个游戏还未下载，请联网后重试');$('offline').scrollIntoView();return;
     }
     history.pushState({game:true},'','#game='+a.dataset.path);open(a);
@@ -897,24 +1000,20 @@ copyButton.onclick=async()=>{
   let controlled=controlledAtStart;
   sw.addEventListener('controllerchange',()=>{
     if(controlled){
-      if(panel.hidden)location.reload();
-      else sessionStorage.setItem('arcade-update','1');
+      sessionStorage.setItem('arcade-update','1');
+      reloadWhenIdle();
     }
     controlled=true;
   });
-  sw.addEventListener('message',e=>{if(e.data?.refreshed&&!busy)query().then(info=>{if(!busy)render(info)}).catch(()=>{})});
-  starting=init();
-  starting.then(()=>controlledAtStart&&update()).catch(err=>{
-    if(!busy){
-      preparing=false;bar.hidden=true;btn.textContent='重试下载';report(failure(err));
-    }
-  });
+  sw.addEventListener('message',e=>{if(e.data?.refreshed&&!packs.busy)refreshPacks()});
+  pending('正在核对已下载的游戏…');
+  refreshPacks().then(()=>controlledAtStart&&update());
   if(initial)open(initial);
-  addEventListener('online',()=>update());
+  addEventListener('online',()=>{if(!packs.busy)refreshPacks();update()});
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&!busy&&panel.hidden){
+    if(!document.hidden&&!packs.busy&&panel.hidden){
       clearTimeout(timer);timer=setTimeout(()=>update(),1200);
-      if(active)query().then(info=>{if(!busy)render(info)}).catch(()=>{});
+      if(active)refreshPacks();
     }
   });
 })();
