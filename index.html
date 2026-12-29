@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="聿珩游戏城"><title>聿珩游戏城</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff9ed radial-gradient(#e9dfc8 1px,transparent 1.3px) 0 0/21px 21px;color:#172e46;font-family:system-ui,"PingFang SC",sans-serif}
-main{width:min(1050px,92%);margin:auto;padding:clamp(24px,6vh,72px) 0 32px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}h1{display:flex;align-items:center;gap:12px;font-size:clamp(25px,4vw,40px);margin:0;letter-spacing:.03em;font-weight:950}h1 .mascot{flex:none;width:1.65em;height:1.65em;object-fit:contain;border-radius:30%;box-shadow:0 3px 0 #1b395b25}
+main{width:min(1140px,92%);margin:auto;padding:clamp(14px,3.5vh,40px) 0 32px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+h1{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:clamp(19px,6vw,36px);margin:0 auto 0 0;letter-spacing:.03em;font-weight:950}h1 .mascot{flex:none;width:1.65em;height:1.65em;object-fit:contain;border-radius:30%;box-shadow:0 3px 0 #1b395b25}
 #launching:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#fff9ed;color:#172e46;font-weight:bold;pointer-events:none}
 #launching{justify-items:center;text-align:center;padding:0 16px}
 #launchProgress{width:min(68vw,360px);height:12px;accent-color:#19896f}
@@ -27,17 +29,50 @@ main{width:min(1050px,92%);margin:auto;padding:clamp(24px,6vh,72px) 0 32px}heade
   66%{background-position:50% 100%}
   83%{background-position:100% 100%}
  }
-}button,a{color:inherit;touch-action:manipulation}button{font:inherit;font-weight:750;cursor:pointer;display:flex;align-items:center;gap:6px;background:white;border:2px solid;border-radius:32px;padding:10px 18px;box-shadow:0 3px #172e46}button svg{width:19px}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-a{width:100%;min-width:0;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;text-decoration:none;background:var(--bg);border:3px solid #172e46;border-radius:28px;box-shadow:0 6px #172e46;min-height:222px;aspect-ratio:2;padding:5%;transition:transform .16s,box-shadow .16s}
-a>svg{position:absolute;right:0;top:0;height:100%;width:100%;z-index:-1}a b{font:900 12px system-ui;letter-spacing:.09em;background:#ffffffad;padding:4px 10px;border-radius:8px}h2{margin:8px 0 0;font-size:clamp(24px,3vw,34px);font-weight:950;line-height:1.2}small{margin:5px 0 21px;font-size:15px;font-weight:650}section a>span{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px;background:#172e46;color:#fff;border-radius:40px;padding:10px 19px}section a>span::before{content:"";border:6px solid transparent;border-left:9px solid #ffdf61;border-right:none}
+}button,a{color:inherit;touch-action:manipulation}button{font:inherit;font-weight:750;cursor:pointer;display:flex;align-items:center;gap:6px;background:white;border:2px solid;border-radius:32px;padding:10px 18px;box-shadow:0 3px #172e46}button svg{width:19px}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 20px}
+a{width:100%;min-width:0;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;text-decoration:none;background:var(--bg);border:3px solid #172e46;border-radius:24px;box-shadow:0 5px #172e46;min-height:158px;aspect-ratio:2.04;padding:4.5%;transition:transform .16s,box-shadow .16s}
+a>svg{position:absolute;right:0;top:0;height:100%;width:100%;z-index:-1}a b{font:850 11px system-ui;letter-spacing:.08em;background:#ffffffb8;padding:2px 8px;border-radius:8px}h2{margin:5px 0 0;font-size:clamp(21px,2.4vw,28px);font-weight:950;line-height:1.2}small{margin:4px 0 12px;font-size:13px;font-weight:650}section a>span{font-size:14px;font-weight:800;display:flex;align-items:center;gap:9px;background:#172e46;color:#fff;border-radius:40px;padding:7px 14px}section a>span::before{content:"";border:6px solid transparent;border-left:9px solid #ffdf61;border-right:none}
 footer{text-align:center;margin-top:30px;font-size:14px;font-weight:600;color:#536578}a:focus-visible,button:focus-visible{outline:4px solid #3179ff;outline-offset:6px}@media(hover:hover){a:hover{transform:translateY(-4px);box-shadow:0 10px #172e46}button:hover{background:#ffe484}}a:active,button:active{transform:translateY(3px);box-shadow:0 1px #172e46}
-@media(max-width:830px){main{max-width:550px}section{grid-template-columns:1fr;gap:18px}header{margin-bottom:20px}button{font-size:14px;padding:8px 12px}h1{gap:6px}a{min-height:164px;aspect-ratio:2.12;border-radius:22px;padding:4.5%}a b{font-size:11px;padding:2px 7px}small{font-size:13px;margin:4px 0 12px}section a>span{font-size:14px;padding:7px 14px}h2{margin-top:5px;font-size:clamp(21px,6vw,30px)}}
-@media(max-width:380px){a{aspect-ratio:auto}a>svg{max-width:96%}}
-@media(max-width:360px){button{padding:7px;font-size:12px}h1{font-size:21px}a>svg{right:-5%}}
-
-header{margin-bottom:18px}
+a[data-recent] b{background:#ffed8c}
+a[data-recent] b:before{content:"";display:inline-block;width:11px;height:11px;margin-right:4px;background:currentColor;clip-path:polygon(50% 0,65% 32%,100% 38%,75% 63%,81% 100%,50% 82%,19% 100%,25% 63%,0 38%,35% 32%)}
+#lobby button,summary{min-height:44px}
+#parents{background:#dcf5ed}
+#utilities{margin-top:30px;scroll-margin-top:16px;outline:none}
+#utilities:focus #offline{outline:3px solid #3179ff;outline-offset:4px}
+#tools[data-ready]{background:#dcf5ed}
+#tools[data-ready] .arrow,#tools:not([data-ready]) .check{display:none}
+#actions{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
+@media(max-width:1030px){
+  section{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+  h2{font-size:clamp(21px,3.2vw,30px)}
+}
+@media(max-width:700px){
+  header{margin-bottom:16px;gap:7px}
+  button{font-size:14px;padding:8px 12px}
+  h1{gap:5px}
+  header button{padding:6px 10px;gap:4px;white-space:nowrap}
+  #actions button{flex:1;justify-content:center}
+}
+@media(max-width:659px){
+  main{max-width:510px}
+  section{grid-template-columns:1fr;gap:17px}
+  a{min-height:136px;aspect-ratio:2.61;border-radius:22px;padding:3% 5%}
+  h2{font-size:clamp(21px,6vw,28px)}
+  small{margin-bottom:8px}
+}
+@media(max-width:380px){
+  header button{font-size:13px;padding:6px 8px}
+  #tools svg{width:16px}
+  small{font-size:12px}
+  section a>span{font-size:13px;padding:7px 11px}
+}
+@media(max-width:345px){
+  h1{font-size:19px}
+  #tools svg{display:none}
+}
 #offline{display:flex;align-items:center;gap:16px;border:2px solid #172e46;background:#fff;border-radius:21px;padding:15px 18px;margin-bottom:24px;box-shadow:0 3px #172e46}
 #offline div{flex:1}#offline p{margin:2px 0 0;font-size:14px;color:#35516a}#offline svg{width:38px}
+#racerFull{margin-top:6px;min-height:44px;background:#dcf5ed;font-size:14px}#racerFull[hidden]{display:none}
 #download{background:#ffda63;min-height:44px}#download:disabled{opacity:.6}
 #meter{display:block;width:100%;height:9px;margin-top:6px;accent-color:#19896f;border:0;border-radius:9px;overflow:hidden;background:#e2eeeb;appearance:none}
 #meter[hidden]{display:none}
@@ -47,7 +82,7 @@ header{margin-bottom:18px}
 #meter:indeterminate::-webkit-progress-bar{background:transparent}
 @keyframes checking{to{background-position:-65% 0}}
 details{font-size:14px;line-height:1.7;margin:-9px 4px 18px;color:#35516a}
-summary{cursor:pointer;font-weight:bold}
+summary{cursor:pointer;font-weight:bold;line-height:44px}
 html.in-game,html.in-game body{background:#08142e;overflow:hidden;overscroll-behavior:none}
 html.in-game #lobby{visibility:hidden}
 /* The installed app can report a layout viewport taller than its display.
@@ -59,17 +94,20 @@ html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavi
   scroll-padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
 }
 .installed #lobby main{
-  padding-top:max(24px,min(6svh,72px),env(safe-area-inset-top,0px));
+  padding-top:max(14px,min(3.5svh,40px),env(safe-area-inset-top,0px));
   padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));
 }
 .installed #lobby footer{margin-top:24px}
+@media(max-width:659px){
+  main,.installed #lobby main{padding-top:max(16px,env(safe-area-inset-top,0px))}
+}
 #stage:not([hidden]){position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;z-index:4;background:#13283e}
 #player{position:absolute;inset:0;min-width:0;min-height:0;max-width:100%;max-height:100%;display:block;width:100%;height:100%;border:0}
 #exit{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:2}
 #exit[hidden],#launchRetry[hidden],#launchProgress[hidden]{display:none}
 @media(max-width:600px){#offline{padding:12px;gap:6px}#offline svg{display:none}#offline p{font-size:12px}#download{font-size:13px;padding:6px 10px}#offline strong{font-size:14px}}
 
-#manage{background:#a5eed5;margin-left:auto;margin-right:10px}
+#manage{background:#a5eed5}
 #saves{border:3px solid #172e46;border-radius:24px;color:inherit;background:#fffaf1;width:min(90vw,460px);padding:22px;box-shadow:0 6px #172e46}
 #saves::backdrop{background:#14263fb3}
 #saves h2{font-size:24px;margin:4px 0 16px}
@@ -80,7 +118,7 @@ html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavi
 #saves #restore{background:#ffc4ad}
 #saves [hidden]{display:none}
 #saveInfo{background:#e1f6ed;border-radius:12px;padding:12px;white-space:pre-line}
-@media(max-width:620px){header{flex-wrap:wrap;gap:12px}h1{width:100%;justify-content:center}#manage{margin:0}header button{justify-content:center;flex:1;min-height:42px}}
+
 /* Give the browser layout room for its controls. */
 @media (max-width:620px) and (orientation:portrait){
   main{padding-bottom:72px;padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),min(48px,100lvh - 100svh)))}
@@ -88,19 +126,17 @@ html.installed,html.installed body{height:100%;overflow:hidden;overscroll-behavi
 @media (orientation:landscape) and (max-height:500px){
   footer{margin-top:20px;font-size:13px}
   main{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
-  section a{min-height:164px;aspect-ratio:2.12;padding:4%;max-height:calc(100vh - 104px);max-height:max(164px,100svh - 104px - env(safe-area-inset-bottom,0px))}
-  section h2{font-size:23px;margin-top:5px}
-  section small{font-size:13px;margin:4px 0 12px}
+  header{margin-bottom:14px}
+  h1{font-size:25px}
+  header button{padding:6px 12px;font-size:14px}
+  section a{min-height:140px;aspect-ratio:2.68;padding:3% 4%}
+  section h2{font-size:22px;margin-top:4px}
+  section small{font-size:13px;margin:3px 0 8px}
   section a>span{font-size:14px;padding:7px 14px}
 }
-@media (orientation:landscape) and (min-width:660px) and (max-width:830px) and (max-height:500px){
-  main{max-width:none}
-  section{grid-template-columns:repeat(2,minmax(0,1fr))}
-  section a{aspect-ratio:2}
-}
-#family{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#d9f6ed;border:2px solid #172e46;box-shadow:0 3px #172e46;border-radius:21px;padding:12px 16px;margin-bottom:16px}
-#rule{font-size:13px;margin-top:3px}
-#parents{flex:none;background:white}
+#family:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;margin:0 0 16px;border-radius:16px;background:#dcf5ed;border:2px solid #172e46;padding:9px 13px}
+#balance{font-size:15px}
+#rule{font-size:13px}
 #parentBox,#rest{border:3px solid #172e46;border-radius:24px;width:min(92vw,430px);max-height:90dvh;color:inherit;background:#fffaf1;padding:20px;box-shadow:0 5px #172e46}
 #parentBox::backdrop,#rest::backdrop{background:#14263fb3}
 #parentBox h2,#rest h2{font-size:23px;margin:4px 0 16px}
@@ -133,9 +169,11 @@ section a[aria-disabled=true]{filter:saturate(.4)}
 <path d="M25-7L-3-38 13-40 61-5Z" fill="var(--trim)"/>
 </g></defs></svg>
 <div id="lobby"><main><header><h1><img class="mascot" src="/star-arcade/icon-192.png" alt="">聿珩游戏城</h1>
-<button id="manage" aria-haspopup="dialog">存档管理</button>
-<button id="copy" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 6V5Q15 3 13 3H5Q3 3 3 5V13Q3 15 6 15"/></svg><strong>复制链接</strong></button></header>
-<div id="family"><div><strong id="balance">健康游戏</strong><div id="rule">由家长安排游戏和休息时间</div></div><button id="parents">家长设置</button></div>
+<button id="parents" aria-haspopup="dialog">家长设置</button>
+<button id="tools" aria-controls="utilities" aria-describedby="downloadState" title="离线包、存档管理和复制链接">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a5 5 0 0 1-.3-10 7 7 0 0 1 13-.3A5.2 5.2 0 0 1 19 18"/><path class="arrow" d="M12 11v10m-4-4 4 4 4-4"/><path class="check" d="m8 17 3 3 5-7"/></svg>
+<span>离线包</span></button></header>
+<div id="family" hidden><strong id="balance"></strong><div id="rule"></div></div>
 <dialog id="parentBox" aria-labelledby="parentTitle">
 <button id="closeParent" aria-label="关闭">关闭</button><h2 id="parentTitle">家长设置</h2>
 <form id="unlock">
@@ -171,12 +209,6 @@ section a[aria-disabled=true]{filter:saturate(.4)}
 <button id="restore" hidden>确认恢复</button>
 <p>只导入自己保存的备份。所有游戏进度保存在本机，不会跨设备自动同步。</p>
 </dialog>
-<div id="offline">
-<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#172e46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#a5eed5" d="M10 29a8 8 0 0 1-1-16 12 12 0 0 1 23 2 7 7 0 0 1-1 14Z"/><path d="M20 15v20m-6-6 6 6 6-6"/></svg>
-<div><strong>离线游戏包 · 约 15.5 MB</strong><p role="status" id="downloadState">正在准备离线服务…</p><progress id="meter" aria-label="离线准备进度"></progress></div>
-<button id="download">下载全部游戏</button></div>
-<details><summary>如何在 iPad 上离线玩？</summary>用 Safari 打开此页，轻点分享 → 添加到主屏幕。如有“作为网页 App 打开”，请开启。然后从主屏幕打开游戏城，联网点“下载全部游戏”，等到显示“全部已下载”再断网。<br>进度保存在当前浏览器或主屏幕应用中，跨设备请使用存档管理。清除网站数据会删除存档和离线包，设备空间不足时可能需要重新下载。</details>
-
 <section aria-label="选择游戏">
 <a style="--bg:#ffcedc" data-pack="yiqu" href="/star-arcade/play/yiqu/index.html">
 <svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
@@ -226,7 +258,18 @@ section a[aria-disabled=true]{filter:saturate(.4)}
 <b>赛车竞速</b><h2>炫卡飞车</h2><small>改装赛车，漂移过弯</small><span>开始游戏</span></a>
 <a style="--bg:#a7e5ff;--trim:#2068f5" data-pack="sky" href="/star-arcade/play/sky/index.html">
 <svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><circle cx="389" cy="110" r="88" fill="#79c9ff"/><use href="#cloud" x="224" y="63"/><use href="#cloud" x="413" y="190"/><path d="M165 250L365 108M234 250L394 119" stroke="white" stroke-width="7" opacity=".7"/><use href="#jet" transform="translate(296 158) rotate(-33) scale(1.13)"/><use href="#spark" x="461" y="117"/><use href="#spark" x="310" y="43"/></svg>
-<b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section><footer>收藏本页，随时回来玩</footer></main></div>
+<b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section>
+<div id="utilities" role="region" aria-label="游戏城工具" tabindex="-1">
+<div id="actions"><button id="manage" aria-haspopup="dialog">存档管理</button>
+<button id="copy" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 6V5Q15 3 13 3H5Q3 3 3 5V13Q3 15 6 15"/></svg><strong>复制链接</strong></button></div>
+<div id="offline">
+<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#172e46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#a5eed5" d="M10 29a8 8 0 0 1-1-16 12 12 0 0 1 23 2 7 7 0 0 1-1 14Z"/><path d="M20 15v20m-6-6 6 6 6-6"/></svg>
+<div><strong>离线游戏包 · 约 15.5 MB</strong><p role="status" id="downloadState">正在准备离线服务…</p><progress id="meter" aria-label="离线准备进度"></progress><button hidden id="racerFull">补齐飞车离线包</button></div>
+<button id="download">下载全部游戏</button></div>
+<details><summary>如何在 iPhone 或 iPad 上离线玩？</summary>用 Safari 打开此页，轻点分享 → 添加到主屏幕。如有“作为网页 App 打开”，请开启。然后从主屏幕打开游戏城，联网点“下载全部游戏”，等到显示“全部已下载”再断网。<br>进度保存在当前浏览器或主屏幕应用中，跨设备请使用存档管理。清除网站数据会删除存档和离线包，设备空间不足时可能需要重新下载。</details>
+
+</div>
+<footer>收藏本页，随时回来玩</footer></main></div>
 <div id="reminder" role="status" hidden></div><div id="stage" hidden><button id="exit" hidden>‹ 回游戏城</button><iframe id="player" scrolling="no" title="游戏" allowfullscreen allow="autoplay; fullscreen; gamepad"></iframe><div id="launching" hidden role="status"><strong id="launchText"></strong><progress id="launchProgress" aria-label="游戏加载进度"></progress><button hidden id="launchRetry">继续下载</button></div></div>
 <script>
 const copyButton=document.querySelector('#copy');
@@ -368,6 +411,36 @@ copyButton.onclick=async()=>{
     card.dataset.path=card.pathname.slice(12);
     card.href='/star-arcade/#game='+card.dataset.path;
   }
+  // The local play order is a preference, separate from saves and family time.
+  // Move the real cards so touch, keyboard and reading order always match.
+  const recentKey='arcade.recent.v1', shelf=games[0].parentNode;
+  const genres=games.map(a=>a.querySelector('b').textContent);
+  function prioritize(played){
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(recentKey))}catch{}
+    const order=new Set();
+    if(played)order.add(played);
+    if(Array.isArray(saved))for(const key of saved.slice(0,games.length)){
+      const a=games.find(card=>card.dataset.pack===key);
+      if(a)order.add(a);
+    }
+    if(!order.size)return;
+    if(played){
+      try{localStorage.setItem(recentKey,JSON.stringify([...order].map(a=>a.dataset.pack)))}catch{}
+    }
+    for(const a of games)order.add(a);
+    const cards=[...order];
+    for(const [i,a] of cards.entries()){
+      a.toggleAttribute('data-recent',i===0);
+      a.querySelector('b').textContent=i===0?'最近玩过':genres[games.indexOf(a)];
+      if(shelf.children[i]!==a)shelf.insertBefore(a,shelf.children[i]);
+    }
+  }
+  prioritize();
+  $('tools').onclick=()=>{
+    $('utilities').focus({preventScroll:true});
+    $('utilities').scrollIntoView({block:'start'});
+  };
   const template=$('player'), panel=$('stage');
   template.remove();
   const lobby=$('lobby');
@@ -466,7 +539,7 @@ copyButton.onclick=async()=>{
     }
     return {accept,state,check,action,transfer,progress,
       get transferring(){return transfers.size>0},
-      get busy(){return transfers.has('all')},
+      get busy(){return transfers.has('all')||transfers.has('full:racer')},
       get ready(){return !!result?.ready},
       get info(){return result}
     };
@@ -510,8 +583,10 @@ copyButton.onclick=async()=>{
   }
   function render(info){
     const ready=packs.ready;
+    $('tools').toggleAttribute('data-ready',ready);
     const count=games.filter(a=>packs.state(a.dataset.pack)==='complete').length;
     updateCards(refresh());
+    $('racerFull').hidden=packs.state('racer')!=='playable';
     btn.disabled=false;
     btn.textContent=ready?'检查更新':info.error||info.partial?'继续下载':'下载全部游戏';
     report(ready?'全部已下载 · 可离线游玩':info.error?failure(info):count?'已下载 '+count+' / '+games.length+' 个入口':info.partial?'已保留部分文件，可从中断处继续':'首次下载请保持页面打开');
@@ -566,9 +641,9 @@ copyButton.onclick=async()=>{
       if(!packs.busy)render({error:err.message,kind:err.name});
     }
   }
-  function waitForInstall(worker){
+  function waitForInstall(worker,background=false){
     return new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>finish(Error('timeout')),90000);
+      const timer=background?null:setTimeout(()=>finish(Error('timeout')),90000);
       function finish(error){
         clearTimeout(timer);worker.removeEventListener('statechange',check);
         if(error)reject(error);else resolve();
@@ -592,27 +667,29 @@ copyButton.onclick=async()=>{
       await reg.update();
       if(reg.installing){
         report('正在下载更新，原版仍可玩');
-        await waitForInstall(reg.installing);
+        await waitForInstall(reg.installing,true);
       }else if(manual)report('已是最新版本 · 可离线游玩');
     }catch{if(manual||packs.ready)report('更新暂不可用，已保存的游戏仍可玩')}
   }
-  // An installing worker has already taken its cache snapshot. Queue new
-  // downloads on the replacement, or the old worker if installation fails.
-  async function transfer(group,show){
+  // A playable worker keeps serving games while the replacement stages files.
+  async function transfer(group,show,full=false){
     try{
-      return await packs.transfer(group,async notify=>{
+      return await packs.transfer(full?'full:'+group:group,async notify=>{
         try{await connect()}catch(err){
           if(!navigator.onLine)throw err;
           await connect();
         }
         const reg=await sw.getRegistration();
-        const next=reg?.installing||reg?.waiting||(reg?.active?.state==='activating'&&reg.active);
-        if(next){
-          try{await waitForInstall(next)}
-          catch(err){if(next.state!=='redundant')throw err}
-        }
         active=reg?.active||sw.controller||active;
-        return query(group,notify,group!=='all',active);
+        if(active?.state==='activating')await waitForInstall(active);
+        const launch=!full&&group!=='all';
+        try{return await query(group,notify,launch,active)}
+        catch(err){
+          const replacement=(await sw.getRegistration())?.active;
+          if(!replacement||replacement===active)throw err;
+          active=replacement;
+          return query(group,notify,launch,active);
+        }
       },show);
     }finally{reloadWhenIdle()}
   }
@@ -624,12 +701,13 @@ copyButton.onclick=async()=>{
     }
     return false;
   }
-  async function download(){
+  async function download(racerOnly=false){
     if(packs.busy)return;
     btn.disabled=true;
+    $('racerFull').disabled=true;
     pending('正在核对下载进度…');
     try{
-      const info=await transfer('all',data=>progress(data,'已保存'));
+      const info=await transfer(racerOnly?'racer':'all',data=>progress(data,'已保存'),racerOnly);
       render(info);
       if(packs.ready){
         try{navigator.storage?.persist?.()?.catch(()=>{})}catch{}
@@ -639,8 +717,9 @@ copyButton.onclick=async()=>{
       report(failure(err));
       btn.textContent='继续下载';btn.disabled=false;bar.hidden=true;
       refreshPacks();
-    }
+    }finally{$('racerFull').disabled=false}
   }
+  $('racerFull').onclick=()=>download(true);
   btn.onclick=()=>packs.ready?update(true):download();
   let fallbackTimer,launchId=0;
   // The lobby owns the clock. Neither the PIN nor usage is part of game backups.
@@ -712,7 +791,7 @@ copyButton.onclick=async()=>{
   function updateCards(state){
     for(const a of games){
       const reason=blocked(state,a);
-      const label=reason?'休息中':packs.state(a.dataset.pack)==='complete'?'离线可玩':packs.state(a.dataset.pack)==='playable'?'可玩 · 音频待下载':'开始游戏';
+      const label=reason?'休息中':packs.state(a.dataset.pack)==='complete'?'离线可玩':packs.state(a.dataset.pack)==='playable'?(a.dataset.pack==='racer'?'可玩 · 按需加载':'可玩 · 音频待下载'):'开始游戏';
       if(a.querySelector('span').textContent!==label)a.querySelector('span').textContent=label;
       if(reason)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled');
     }
@@ -735,9 +814,12 @@ copyButton.onclick=async()=>{
       lastLeft=left;
     }
     if(!panel.hidden)return;
-    $('balance').textContent=!state?'健康游戏':state.reason||'本轮还可玩 '+clock(state.left);
-    $('rule').textContent=!state?'由家长安排游戏和休息时间':state.cfg?
-      '今日剩余 '+clock(Math.max(0,state.daily))+' · '+state.hours+(state.cfg.puzzle?'':' · 益智和钟表不计时'):state.closed;
+    $('family').hidden=!state;
+    if(state){
+      $('balance').textContent=state.reason||'本轮还可玩 '+clock(state.left);
+      $('rule').textContent=state.cfg?
+        '今日剩余 '+clock(Math.max(0,state.daily))+' · '+state.hours+(state.cfg.puzzle?'':' · 益智和钟表不计时'):state.closed;
+    }
     updateCards(state);
     if(rest.open){
       const reason=blocked(state,lockedCard);
@@ -819,12 +901,19 @@ copyButton.onclick=async()=>{
   setInterval(()=>{if(!document.hidden)tick()},1000);
   tick();
   function leave(){
+    const card=playing;
     stopClock();
     launchId++;
     $('launching').hidden=true;
     clearTimeout(fallbackTimer);panel.hidden=true;discardPlayer();
     document.documentElement.classList.remove('in-game');document.body.style.overflow='';
     if(!reloadWhenIdle()&&active&&!packs.busy)refreshPacks();
+    // Back navigation may restore the pre-launch scroll position after popstate.
+    if(card)requestAnimationFrame(()=>{
+      if(!panel.hidden)return;
+      (installed?lobby:window).scrollTo(0,0);
+      if(!rest.open)card.focus({preventScroll:true});
+    });
   }
   // New games supply a native menu slot and can theme button.city-home.
   function mountHome(doc,pack){
@@ -919,13 +1008,13 @@ copyButton.onclick=async()=>{
     $('launching').hidden=false;
     $('exit').hidden=false;
     clearTimeout(fallbackTimer);
-    function failed(message){
+    function failed(message,action='继续下载'){
       if(request!==launchId)return;
       clearTimeout(fallbackTimer);
       frame.onload=null;
       text.textContent=message;
       meter.hidden=true;retry.hidden=false;
-      retry.onclick=()=>open(a);
+      retry.textContent=action;retry.onclick=()=>open(a);
     }
     if(sw){
       const key=a.dataset.pack;
@@ -956,7 +1045,7 @@ copyButton.onclick=async()=>{
           });
           if(!packs.busy&&info===packs.info)render(info);
           if(request!==launchId)return;
-        }else if(mode==='open'&&packs.state(key)==='playable'&&navigator.onLine&&!packs.busy){
+        }else if(key!=='racer'&&mode==='open'&&packs.state(key)==='playable'&&navigator.onLine&&!packs.busy){
           // Ask the worker to resume optional audio without holding back play.
           transfer(key).catch(()=>{});
         }
@@ -970,11 +1059,18 @@ copyButton.onclick=async()=>{
       if(request!==launchId||panel.hidden||frame.contentDocument?.URL==='about:blank')return;
       const doc=frame.contentDocument;
       if(!doc?.body?.childElementCount)return failed(title+' 未能打开，请重试');
+      // A WebGL startup error is a loaded document, but no game is running.
+      const error=a.dataset.pack==='racer'&&doc.querySelector('#error:not([hidden])');
+      if(error){
+        frame.remove();
+        return failed(error.textContent,'重试');
+      }
       clearTimeout(fallbackTimer);
       $('launching').hidden=true;
       $('exit').hidden=mountHome(doc,a.dataset.pack);
       frame.focus({preventScroll:true});fit();
       playing=a;tick();
+      if(playing===a)prioritize(a);
     };
     frame.src='/star-arcade'+a.dataset.path;
     $('launching').before(frame);
