@@ -7,6 +7,8 @@
 <title>绒绒守夜队</title>
 <link rel="icon" href="../../favicon.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="quilt.css">
+<link rel="stylesheet" href="den.css">
 </head>
 <body>
 <main id="rig">
@@ -144,6 +146,7 @@
 </g>
 </svg>
 </button>
+<button id="den" class="shell bear" data-action="den"><img src="kitty.webp" alt="">绒绒小屋</button>
 <button id="settings" data-action="settings" aria-label="设置">
 <svg width="80" height="80" viewBox="-40 -40 80 80" stroke="#fff8e8" fill="none">
 <circle r="36" stroke="#d8c7f4" stroke-width="3" fill="#342951cf"/>
@@ -170,12 +173,15 @@
 <button class="speed mint shell" data-action="speed" aria-label="切换速度"><svg width="43" height="36"><path d="M2 7Q2 0 8 4L22 15V7Q22 0 28 4L42 15Q45 18 42 21L28 32Q22 36 22 29V21L8 32Q2 36 2 29Z" fill="#fffef5"/></svg><span id="speed">1×</span></button>
 </div>
 </header>
+<button id="reel" class="shell peach" data-action="reel" hidden>收线<small></small></button>
+<div id="rule" hidden></div>
 <div id="alert" role="status" hidden><b></b><span></span><i></i></div>
 <div id="notice" role="status" hidden></div>
 <div id="details" class="shell" hidden>
  <span class="mini-wave" aria-label="波次"></span>
  <img alt="" draggable="false">
  <div><b></b><p></p></div>
+ <button class="loop" data-action="loop" hidden>围线</button>
  <button class="retie" data-action="retie" hidden>改牵</button>
  <button class="scrap" data-action="scrap">收回 <svg class="star"><use href="#star"/></svg><span></span></button>
  <button class="dismiss" data-action="cancel" aria-label="取消选择"><svg><use href="#x"/></svg></button>
@@ -226,10 +232,14 @@
 </section>
 <div data-city-home></div>
 </main>
+<script src="world.js"></script>
+<script src="mechanics.js"></script>
 <script src="engine.js"></script>
 <script src="ui.js"></script>
+<script src="effects.js"></script>
 <script src="view.js"></script>
 <script src="audio.js"></script>
+<script src="den.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

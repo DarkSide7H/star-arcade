@@ -1,0 +1,93 @@
+/* 1920 × 1080, coordinates shared with the battle stage. */
+.den {position:absolute;inset:0;isolation:isolate;overflow:hidden;z-index:6;background:var(--felt),linear-gradient(119deg,#735183,#422c60 85%);color:#543651}
+.den button:focus-visible{outline:6px solid #844bac;outline-offset:3px}
+.den .den-stage{position:absolute;inset:0 auto 0 0;width:1220px;background:linear-gradient(#bc7088,#ffcea8 55%,#efa17c 60%,#a15b72 94%,#774260);box-shadow:0 0 0 11px #dfa49e,0 0 0 15px #693958,0 0 42px #24143a82}
+.den-land{width:100%;height:100%;pointer-events:none}
+.den-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--felt),radial-gradient(ellipse at 50% 45%,transparent 50%,#57193a36 100%);box-shadow:inset -5px 6px 30px #63244261}
+.den-props button{position:absolute;z-index:1;filter:drop-shadow(0 6px 2px #68303d56)}
+.den-props svg{width:100%}
+.den-props .den-lamp{left:58px;top:400px;width:188px}
+.den-lit .den-lamp::before{content:"";position:absolute;inset:-119px;z-index:-1;border-radius:50%;background:radial-gradient(#fffbd4c7 2%,#ffe87173 25%,#ffcd4000 70%);pointer-events:none}
+.den-props .den-plant{left:968px;top:372px;width:211px}
+.den-props .den-mobile{left:986px;top:160px;width:178px;transform-origin:50% 0}
+.den-props .den-mobile::before{content:"";position:absolute;height:176px;top:-150px;border-left:4px solid #984b58}
+.den .den-floor{position:absolute;left:215px;width:775px;top:640px;height:265px;border-radius:50%;z-index:1}
+.den .den-pet{position:absolute;left:611px;top:807px;width:391px;height:391px;transform:translate(-50%,-100%);z-index:2;transition:left .72s ease,top .72s ease;translate:none}
+.den-pet::before{content:"";position:absolute;bottom:-24px;width:390px;height:92px;background:radial-gradient(ellipse,#73314c70 5%,#9e413f00 70%)}
+.den-toy{position:absolute;inset:0;filter:drop-shadow(0 9px 3px #66365c5c) drop-shadow(0 -4px 2px #fff3bca3)}
+.den-toy img{width:100%;height:100%;object-fit:contain}
+.den-toy span{position:absolute;filter:drop-shadow(0 6px 3px #6d244a66)}
+.den-toy svg{width:100%}
+.den-bow{width:36%;left:57%;top:3%;rotate:14deg}
+.den-hat{width:65%;top:-26%;left:20%;rotate:-10deg}
+.den-scarf{width:71%;top:44%;left:16%;rotate:-4deg}
+.den-ears .den-bow{top:12%;left:58%}
+.den-ears .den-hat{top:-20%}
+.den-ears .den-scarf{top:51%;width:60%;left:21%}
+.den-round .den-hat{top:-19%}
+.den-round .den-scarf{top:45%;width:63%;left:20%}
+.den-say{position:absolute;left:50%;transform:translateX(-50%);top:188px;border-radius:51px;border:7px solid #fffdf2;background:#fff6d6;padding:24px 37px;box-shadow:0 7px #d2977d,0 18px 24px #40204838;white-space:nowrap;z-index:3;font-size:33px}
+.den-say::after{content:"";position:absolute;left:50%;bottom:-20px;transform:rotate(45deg);background:#fff6d6;width:32px;height:32px;border:solid #fffdf2;border-width:0 6px 6px 0}
+.den-back,.den-purse,.den-arrow,.den-friend,.den-apply,.den-close{position:relative;gap:11px;height:102px;border:7px solid ivory;border-radius:58px;color:#624359;background:var(--felt),linear-gradient(#fffbe7,#ffddaa);box-shadow:0 7px 0 #d7937e,0 11px #733950,0 16px 15px #48214d59;text-shadow:0 2px ivory}
+.den-back svg,.den-purse svg,.den-arrow svg,.den-close svg{width:54px;height:54px}
+.den .den-back{position:absolute;left:30px;top:34px;width:184px;font-size:34px;gap:1px;z-index:3}
+.den-back svg{width:47px}
+.den-ribbon{position:absolute;top:26px;left:610px;transform:translateX(-50%) rotate(-2deg);font-size:56px;letter-spacing:3px;color:#fff5da;-webkit-text-stroke:2px #fff9dd;padding:19px 52px 21px;background:var(--felt),linear-gradient(#956891,#7b4677);border:7px solid #ffebb7;border-radius:55px;box-shadow:0 9px #994e61,0 13px 15px #68234f63;text-shadow:0 5px 0 #653358}
+.den-ribbon::after,.den-board::after,.den-dialog::after{content:"";pointer-events:none;position:absolute;inset:8px;border-radius:inherit;border:3px dashed #f9b7ad}
+.den .den-purse{position:absolute;right:58px;top:12px;height:81px;min-width:292px;padding:0 20px 0 76px;font-size:32px}
+.den-purse svg{position:absolute;left:-24px;width:88px;height:88px;rotate:-19deg}
+.den-purse b{font-size:46px}
+.den-purse i{font-style:normal;background:#925476;color:#fff8d6;text-shadow:none;border-radius:50%;width:44px;line-height:44px;font-size:30px}
+.den-nav{position:absolute;left:0;right:0;top:877px;display:flex;justify-content:center;gap:27px;align-items:center;z-index:3}
+.den-arrow{width:112px;height:112px;background:var(--felt),linear-gradient(#fff2bc,#ffbf6f)}
+.den-friend{width:482px;height:112px;gap:18px;padding:0 24px}
+.den-friend b{font-size:40px}
+.den-friend small{font-size:26px;color:#85516c;border-left:3px dashed #cb967c;padding-left:17px}
+.den-tip{position:absolute;bottom:21px;left:0;right:0;color:#fff7d9;text-align:center;text-shadow:0 3px 1px #612d51;font-size:29px;letter-spacing:1px}
+.den-board,.den-dialog{position:absolute;isolation:isolate;background:var(--felt),linear-gradient(#fff5d9,#ffe6c5);border:10px solid #fffdf3;border-radius:58px;box-shadow:0 10px #e9a58c,0 16px 0 #844760,0 28px 28px #2a163e70}
+.den-board{left:1197px;right:42px;bottom:58px;top:205px;padding:36px 32px 28px}
+.den-board::after,.den-dialog::after{border-color:#d79979a6;border-radius:44px;inset:10px}
+.den-tabs{position:absolute;top:-91px;left:-1px;display:flex;gap:11px;pointer-events:none}
+.den-tab{width:157px;height:90px;pointer-events:auto;font-size:36px;align-items:flex-start;padding-top:23px;letter-spacing:3px;color:#ffedce;background:var(--felt),#8c6090;box-shadow:inset 0 5px 0 #bf92b3;border-radius:39px 39px 0 0;z-index:1;transform-origin:bottom}
+.den-tab[aria-pressed=true]{background:var(--felt),linear-gradient(#fca792,#f77985);color:#562f4b;box-shadow:inset 0 6px 0 #ffd8b6,0 -4px 0 3px #fff1cc}
+.den-panel{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;height:100%}
+.den-items{display:grid;gap:20px}
+.den-item{height:163px;justify-content:flex-start;gap:15px;border-radius:36px;background:var(--felt),linear-gradient(164deg,#fffdf3,#ffe8da);border:5px solid #fff;box-shadow:0 5px #d39886,0 8px 7px #91465c47;padding:0 23px 0 9px}
+.den-item[aria-pressed=true]{background:var(--felt),linear-gradient(#fffde8,#fff1a8);outline:6px solid #f68b82}
+.den-item span{width:136px;height:136px;display:grid;place-items:center;background:radial-gradient(#fff8e2,#ffc3bf);border-radius:30px;box-shadow:inset 0 4px 5px #7c334429}
+.den-item:nth-child(2) span{background:radial-gradient(#dfecff,#b7d7ff)}
+.den-item:nth-child(3) span{background:radial-gradient(#e0fbe1,#abe7cd)}
+.den-item span svg{width:119px;filter:drop-shadow(0 5px 2px #872f5e35)}
+.den-item b{font-size:34px}
+.den-item small{display:flex;align-items:center;justify-content:center;font-size:30px;gap:6px;min-width:104px;height:65px;padding:0 10px;margin-left:auto;color:#87415f;background:#ffe5bf;border-radius:32px}
+.den-item small svg{width:50px;rotate:-17deg}
+.den-caption{text-align:center;font-size:29px;color:#835065;line-height:1.5}
+.den-apply,.den-invite{height:108px;width:100%;border-radius:65px;font-size:39px}
+.den-apply{align-self:center;background:var(--felt),linear-gradient(#beffe5,#70d9c7);border-color:#fffef0;box-shadow:0 7px 0 #49988e,0 11px #76526e,0 16px 15px #78436e3b;margin-bottom:14px}
+.den-apply svg{width:64px}
+.den-apply:disabled,.den-invite{display:flex;align-items:center;justify-content:center;background:#efcfa9a8;border:4px dashed #d9a183;color:#8c5067;font-size:34px;box-shadow:none;margin-bottom:14px}
+.den-letter{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;height:100%;padding:13px 11px 0}
+.den-letter b{font-size:45px;color:#ba466d}
+.den-letter p{width:100%;min-height:301px;text-indent:2em;font-size:33px;font-weight:700;line-height:1.7;background:repeating-linear-gradient(transparent 0 54px,#c681683b 54px 56px)}
+.den-page{font-size:32px;display:flex;align-items:center;gap:16px}
+.den-page svg{width:53px}
+.den-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#25173a9e;z-index:5}
+.den-dialog{position:relative;padding:38px 53px 50px;min-width:770px}
+.den-title{text-align:center;font-size:48px;padding:4px 0 30px}
+.den-close{position:absolute;right:-25px;top:-28px;width:106px;color:#fff9dd;background:var(--felt),linear-gradient(#ffa6a7,#ff6f89)}
+.den-close svg{width:48px}
+.den-grid{display:grid;grid-template-columns:repeat(5,248px);gap:21px 24px}
+.den-pick{flex-direction:column;position:relative;height:176px;background:var(--felt),linear-gradient(#fffef1,#ffebc2);box-shadow:0 5px #efba8a;border-radius:37px;font-size:29px;gap:5px}
+.den-pick[aria-pressed=true]{outline:6px solid #c65076}
+.den-pick:disabled{background:#e0c8b9;color:#896277;gap:14px}
+.den-pick img{width:114px;height:114px;object-fit:contain}
+.den-pick i{position:absolute;top:11px;right:15px;width:44px}
+.den-bill p{display:flex;justify-content:space-between;gap:80px;line-height:2.7;font-size:35px}
+.den-bill p:last-child{border-top:3px dashed #c2856e;color:#c6446a}
+@keyframes den-hop{50%{transform:translateY(-23px) rotate(4deg)}}
+@keyframes den-breathe{50%{transform:translateY(-6px) rotate(-1.4deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .den:not(.den-calm) .den-toy{animation:den-breathe 3.8s ease-in-out infinite}
+ .den:not(.den-calm) .den-hop .den-toy{animation:den-hop .35s ease-in-out 2}
+}
+.den.den-calm button{transition:none}

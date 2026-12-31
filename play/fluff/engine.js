@@ -52,12 +52,13 @@ const FW = (() => {
     {name:'一线两端',goal:'只用一根线，绊住上下两侧的跳跳团并通关',test:g=>g.stats.sides===3&&g.stats.lines===1}
   ];
   const windTime=6.6;
-  // Squad rules only apply to the workshop, survival and endless.
+  const book=typeof NightBook!=='undefined'?NightBook:require('./world.js');
   const squadModes=['sewing','survival','endless'];
+  const canChoose=(m,s=0)=>squadModes.includes(m)||m==='story'&&s>=3;
   const standard=['bunny','bear','kitty','chick'];
   const defaultCrew=[...standard,'raccoon'];
   const validCrew=arr=>Array.isArray(arr)&&arr.length===5&&new Set(arr).size===5&&
-    [...arr].every(k=>typeof k==='string'&&Object.hasOwn(kit,k));
+    [...arr].every(k=>typeof k==='string'&&Object.hasOwn(kit,k))&&arr.some(k=>k!=='kitty'&&kit[k].power);
   const sewing=[
     [1.88,'ppwppwpwpwpw'],[1.61,'pcwppwtpwpctwwp'],[1.29,'vppwvptwpvwtwpvtwp'],
     [.95,'twcwvtvbtvtcwttwvvwtwt']
@@ -78,6 +79,7 @@ const FW = (() => {
     raccoon:['补丁','断线后 1.5 秒接回','#57b9a3'],
     hedgehog:['针脚','再定身 0.8 秒','#d37547']
   };
+  book.extend(kit,bots,levels,suits,threads);
   const knotRadius=166,shortLength=300,cutTime=5.4;
   const short=(a,b)=>distance(a,b)<=shortLength;
   // Only interior crossings count. Sharing an anchor does not create a knot.
@@ -133,31 +135,35 @@ const FW = (() => {
   }
   function need(cost,energy){return energy<cost?'还差 '+(cost-energy)+' 颗星星':''}
   class Run {
-    constructor(mode='story',stage=0,signal=()=>{},seed=0,crew=defaultCrew){
+    constructor(mode='story',stage=0,signal=()=>{},seed=0,crew=null){
       this.seed=seed>>>0;
-      this.pulseCool=0;this.squad=squadModes.includes(mode);
+      this.pulseCool=0;this.squad=canChoose(mode,stage);this.reverse=mode==='reverse';this.suit=suits;
       this.knots=[];this.pairs=[];
       this.teamStats={knots:0,cuts:0,saves:0,repairs:0,stolen:0,returned:0};
       this.stats={team:0,bear:false,volley:0,wreck:0,stops:0,boss:0,sides:0,broken:0};
-      this.medalId=mode==='story'?stage:mode==='puzzle'?5:-1;
+      this.medalId=mode==='story'&&stage<5?stage:mode==='puzzle'?5:-1;
       this.mode=mode;this.stage=Number.isInteger(stage)&&levels[stage]?stage:0;
       this.signal=signal;
       const scene=levels[this.stage];
-      this.plan={sewing,story:scene.waves,mini:party,puzzle:riddle,survival:marathon,endless:null}[mode];
+      this.pattern=mode==='story'?scene.pattern:'';
+      this.plan={reverse:[[1,'']],rescue:book.waves(1.73,'ppwpwppwptwp|ttwppwpwsppwtwp'),random:book.waves(1.84,'pppwppwwpp|ptwtwwpsppww|twwewwtpsptwtw'),sewing,story:scene.waves,mini:party,puzzle:riddle,survival:marathon,endless:null}[mode];
       this.count=this.plan?this.plan.length:Infinity;
       this.tip={
-        sewing:lessons[0],story:scene.tip,mini:'星星派对！没有定时补给，每打散一团就拿到 12 星。赶快增援。',
+        random:'随机五位伙伴，打完三波。重试保留阵容，重新选关可换一袋。',
+        rescue:'38 秒内，在两名被困伙伴身边 310 内布防，再点他们救援。守住余下梦团。',
+        reverse:'50 秒内突破三次。右侧紫区派兵，下侧离熊更远。点冲刺加速。',sewing:lessons[0],story:scene.tip,mini:'星星派对！没有定时补给，每打散一团就拿到 12 星。赶快增援。',
         puzzle:'只有 225 星，迎战后锁定布防和技能。试试拉一根长线，拦住两侧的跳跳团。',
         survival:'连续守住七波，中间不停战。每十秒补给 15 星，边打边增援。',
         endless:'每五波，噩梦团带队突袭一侧。整备时先看右侧的来袭方向。'
       }[mode];
-      this.options=mode==='story'&&this.stage<2?(this.stage?['bunny','bear','chick']:['bunny','chick']):
+      const allowed=mode==='story'?book.pool(this.stage):Object.keys(kit);
+      this.options=this.reverse?Object.keys(book.invasions):mode==='rescue'?['bunny','bear','kitty','chick','sheep']:mode==='random'?book.roll(this.seed):mode==='story'&&this.stage<2?(this.stage?['bunny','bear','chick']:['bunny','chick']):
         mode==='mini'||mode==='puzzle'?['bunny','bear','kitty']:this.squad?
-          (validCrew(crew)?[...crew]:[...defaultCrew]):[...standard];
-      this.phase='plan';this.time=0;this.index=0;this.energy=mode==='puzzle'?225:mode==='sewing'?225:125;
-      this.hearts=3;this.kills=0;this.cool=0;this.gift=10;
+          (validCrew(crew)&&crew.every(k=>allowed.includes(k))?[...crew]:mode==='story'?book.preferred(this.stage):[...defaultCrew]):[...standard];
+      this.phase='plan';this.time=0;this.index=0;this.energy=mode==='puzzle'?225:mode==='sewing'?225:mode==='random'?205:mode==='story'&&stage>=3?(scene.energy||155):125;
+      this.hearts=3;this.kills=0;this.cool=0;this.gift=this.reverse?5:10;
       this.units=[];this.foes=[];this.shots=[];this.cords=[];
-      this.prepare();
+      this.setup();this.prepare();
     }
     prepare(){
       let [gap,line]=this.plan?this.plan[this.index]:infinite(this.index);
@@ -171,8 +177,8 @@ const FW = (() => {
         let p=0;
         line=line.replace(/p/g,()=>++p===2?'c':p===4?'v':'p')
       }
-      if(this.mode==='story'&&this.index>0)this.tip=hints[this.stage][this.index-1];
-      this.elapsed=0;this.cursor=0;this.removed=0;
+      if(this.mode==='story'&&this.index>0)this.tip=hints[this.stage]?.[this.index-1]||levels[this.stage].tip;
+      this.onSpool=false;this.elapsed=0;this.cursor=0;this.removed=0;
       // A seeded flank, visible during planning. New games get a fresh seed,
       // retry keeps it, so the same defence can be refined.
       const roll=(Math.imul(this.seed^(this.seed>>>16),1664525)+Math.imul(this.index+1,2654435761))>>>0;
@@ -191,19 +197,20 @@ const FW = (() => {
           [0,.4,.8,1.2,11,14,17,20,23][i]:i*gap;
         return {kind:suits[letter],y,at,drift:letter==='b'||puzzle?0:Math.sin(i*13.29+this.index*2.4)*67}
       });
+      this.formation();
     }
     get preview(){
       const cutoff=this.phase==='plan'?7:this.elapsed+3.5;
       if(this.phase==='lost'||this.phase==='won')return [];
-      return this.queue.slice(this.cursor).filter(o=>o.at<=cutoff).map(({kind,y})=>({kind,y}));
+      return this.queue.slice(this.cursor).filter(o=>o.at<=cutoff).map(({kind,y,side,x})=>({kind,y,side,x}));
     }
     get medal(){return medals[this.medalId]}
     get wonMedal(){return this.phase==='won'&&!!this.medal?.test(this)}
     get collecting(){return this.mode!=='puzzle'&&this.mode!=='mini'}
-    get supplyLeft(){return this.collecting?Math.max(0,this.queue.at(-1).at+45-this.elapsed):Infinity}
+    get supplyLeft(){return this.reverse?this.limit-this.time:this.collecting?Math.max(0,this.queue.at(-1).at+45-this.elapsed):Infinity}
     get warning(){return this.foes.find(f=>f.wind>0&&f.hp>0)}
     get gale(){return this.foes.some(f=>f.enraged&&f.hp>0)}
-    get progress(){return this.removed/this.queue.length}
+    get progress(){return this.reverse?(3-this.hearts)/3:this.removed/this.queue.length}
     get active(){return this.phase==='plan'||this.phase==='live'}
     radius(kind){return kind==='bunny'&&this.mode==='story'&&this.stage===3?480:kit[kind].r}
     harvest(rank){
@@ -211,23 +218,23 @@ const FW = (() => {
     }
     get nextPay(){return this.harvest(1+this.units.filter(u=>u.kind==='chick').length)}
     get cutting(){return this.foes.find(f=>f.hp>0&&f.cutting>0)}
-    get pointCost(){return Math.min(...this.options.filter(k=>kit[k].power&&k!=='kitty').map(k=>kit[k].cost))}
-    get defended(){return this.cords.length>0||this.units.some(u=>u.kind!=='kitty'&&kit[u.kind].power)}
+    get pointCost(){if(this.reverse)return Math.min(...this.options.map(k=>this.cost(k)));return Math.min(...this.options.filter(k=>kit[k].power&&k!=='kitty').map(k=>kit[k].cost))}
+    get defended(){return this.reverse?this.foes.length>0:this.cords.length>0||this.units.some(u=>!u.captive&&u.kind!=='kitty'&&kit[u.kind].power)}
     pair(cat){return this.pairs.find(([a])=>a===cat)}
     tie(cat,partner){
       if(!this.active||!this.squad||cat?.kind!=='kitty'||!this.units.includes(cat))return '请选择薄荷喵';
       if(cat.fray>0)return '断线修好后才能改牵';
       if(partner!==null){
-        if(!this.units.includes(partner)||partner.kind==='kitty')return '请选择一位非猫伙伴';
+        if(partner.captive||!this.units.includes(partner)||partner.kind==='kitty')return '请选择一位非猫伙伴';
         if(distance(cat,partner)>cat.r)return '伙伴太远了，请选圈内的伙伴'
       }
-      cat.tie=partner;this.rethread();
+      cat.links=[];cat.tie=partner;this.rethread();
       this.signal('tie',cat,partner);return ''
     }
     rethread(){
       for(const u of this.units)if(u.tie&&!this.units.includes(u.tie))u.tie=null;
-      this.pairs=linkPairs(this.units);
-      this.cords=this.pairs.filter(([a])=>!(a.fray>0));
+      this.pairs=linkPairs(this.units.filter(v=>!v.captive));
+      this.cords=this.pairs.filter(([a])=>!a.fray&&!a.net);this.weave();
       this.knots=this.squad?starKnots(this.cords):[];
       for(const f of this.foes)if(f.cutting>0&&!this.cords.some(([a,b])=>f.scissors===a&&f.anchor===b)){
         f.cutting=0;
@@ -248,6 +255,13 @@ const FW = (() => {
       if(!this.active)return '这一夜已经结束';
       if(this.mode==='puzzle'&&this.phase==='live')return '解谜开战后不能更换布防';
       if(!this.options.includes(kind))return '这位伙伴还没加入';
+      if(this.reverse&&!this.installing){
+        if(!Number.isFinite(x)||!Number.isFinite(y)||x<1300||x>1810||y<370||y>795)return '请点右侧紫色入场区';
+        if(this.foes.some(f=>distance(f,{x,y})<86))return '这里已有梦团，挪开一点';
+        return need(this.cost(kind),this.energy)
+      }
+      if(this.blocks.some(b=>distance(b,{x,y})<142))return '积木挡住了，换个位置';
+      if(this.flood(x,y)&&kind!=='seal')return '水面只有浮圈海豹能直接站稳';
       if(!Number.isFinite(x)||!Number.isFinite(y)||x<310||x>1220||y<370||y>795)return '请放在床铺布防区内';
       if(this.neighbor(x,y))return '伙伴挤在一起了，挪开一点';
       if(this.foes.some(f=>Math.hypot(f.x-x,f.y-y)<104))return '这里有梦团，换个地方';
@@ -256,28 +270,36 @@ const FW = (() => {
     build(kind,x,y){
       const reason=this.check(kind,x,y);
       if(reason)return reason;
+      if(this.reverse&&!this.installing){
+        this.energy-=this.cost(kind);this.enter({x,y,kind,drift:0});this.signal('build',this.foes.at(-1));return ''
+      }
       const k=kit[kind],u={kind,x,y,hp:k.hp,maxHp:k.hp,r:this.radius(kind),fire:0,hurt:0,slow:0,timer:kind==='chick'?12:0};
       this.units.push(u);this.energy-=k.cost;
-      this.rethread();if(this.phase==='live')this.noteTeam();this.signal('build',u);return '';
+      this.rethread();if(this.phase==='live')this.noteTeam();if(!this.installing)this.signal('build',u);return '';
     }
-    refund(u){return Math.floor(kit[u.kind].cost*(this.phase==='plan'?1:.5))}
+    refund(u){if(this.reverse)return this.cost(u.kind)||0;return Math.floor(kit[u.kind].cost*(this.phase==='plan'?1:.5))}
     scrap(u){
       if(!this.active)return '这一夜已经结束';
       if(this.mode==='puzzle'&&this.phase==='live')return '解谜开战后不能更换布防';
+      if(u.captive)return '伙伴还在沉睡';
+      if(this.reverse){
+        if(this.phase!=='plan'||!this.foes.includes(u))return '开战后无法撤回梦团';
+        this.energy+=this.refund(u);this.foes.splice(this.foes.indexOf(u),1);return ''
+      }
       const i=this.units.indexOf(u);
       if(i<0)return '这位伙伴已经离开';
       this.energy+=this.refund(u);this.units.splice(i,1);this.rethread();return '';
     }
     start(){
       if(this.phase!=='plan')return '已经开始守夜';
-      if(!this.defended)return '先放一位能攻击的伙伴，或牵好毛线';
+      if(!this.defended)return this.reverse?'先在右侧派出梦团':'先放一位能攻击的伙伴，或牵好毛线';
       this.stats.lines=this.cords.length;
       this.phase='live';this.noteTeam();this.signal('start',{});return '';
     }
     // A single activation can affect each foe only once, even at intersections.
     get hasPulse(){return this.mode!=='puzzle'&&this.options.includes('kitty')}
     get pulseRange(){return this.mode==='story'&&this.stage===2?310:208}
-    onLine(f){return this.cords.some(([a,b])=>cross(a,b,f,this.pulseRange))}
+    onLine(f){return !f.air&&!f.hidden&&this.edges.some(([a,b])=>cross(a,b,f,this.pulseRange))}
     get pulseTargets(){
       if(!this.hasPulse||this.phase!=='live'||this.pulseCool||!this.cords.length)return [];
       return this.foes.filter(f=>f.wind>0||f.cutting>0||this.onLine(f))
@@ -296,7 +318,7 @@ const FW = (() => {
       for(const f of targets){
         this.interrupt(f);
         f.slow=Math.max(1.35,f.slow);
-        if(f.kind!=='boss')f.recoil=106;
+        if(!f.major){f.recoil=106;this.release(f)}
         this.unstitch(f);this.damage(f,42);
       }
       this.sweep();return ''
@@ -311,28 +333,32 @@ const FW = (() => {
       this.stats.stops++;this.signal('interrupt',f)
     }
     rain(){
+      if(this.reverse)return this.surge();
       if(this.mode==='puzzle')return '这一夜不能使用星星雨';
       if(this.phase!=='live')return '开战后才能下星星雨';
       if(this.cool>0)return '星星雨还要等 '+Math.ceil(this.cool)+' 秒';
       if(this.energy<50)return need(50,this.energy);
       if(!this.canRain)return '等梦团进入画面再下星星雨';
       this.energy-=50;this.cool=24;this.signal('rain',{});
-      for(const f of this.foes)if(f.x<=1920){this.interrupt(f);this.damage(f,152)}
+      for(const f of [...this.foes])if(f.x<=1920){this.interrupt(f);this.damage(f,152)}
       this.sweep();return '';
     }
     enter(o){
       const k=bots[o.kind],scale=this.mode==='endless'?1+Math.pow(Math.max(0,this.index-2),1.44)*.065:1;
-      const hp=Math.round(k.hp*scale);
+      const hp=Math.round(k.hp*scale*(this.reverse?1.27:1));
       const armored=o.kind==='boss'||o.kind==='tank';
-      this.foes.push({kind:o.kind,armored,x:2010,y:o.y,base:o.y,drift:o.drift,hp,maxHp:hp,fire:0,hurt:0,slow:0,timer:0,touched:new Set()});
+      this.foes.push({kind:o.kind,armored,x:o.x??2010,y:o.side?(o.side===1?901:235):o.y,side:o.side,major:book.captains.includes(o.kind),air:o.kind==='balloon',hidden:o.kind==='dig',mirror:o.kind==='mirror'?3:0,base:o.y,drift:o.drift,hp,maxHp:hp,fire:0,hurt:0,slow:0,timer:0,touched:new Set()});
     }
     unstitch(f){
       if(!f.armored)return;
       f.armored=false;this.stats.broken++;
       this.signal('break',f)
     }
-    strike(f,kind){
+    strike(f,kind,u){
       if(!f.hp)return;
+      if(f.mirror&&u&&u.x<f.x&&['bunny','hedgehog','seal'].includes(kind)){
+        f.mirror--;if(!this.guard(u,f))this.injure(u,22);this.signal('strip',f,u);return
+      }
       if(f.armored){
         if(f.first&&f.first!==kind)this.unstitch(f);
         else f.first=kind;
@@ -344,7 +370,7 @@ const FW = (() => {
       f.hp=Math.max(0,f.hp-n);f.hurt=1;
       this.signal('hit',f);
       if(f.hp===0){
-        this.kills++;this.removed++;
+        this.kills++;if(!f.extra)this.removed++;this.fallen(f);
         if(f.kind==='boss')this.stats.boss++;
         if(f.loot){
           this.energy+=f.loot;this.teamStats.returned+=f.loot;
@@ -412,11 +438,17 @@ const FW = (() => {
       if(type==='elephant')for(const other of this.foes){
         if(other!==f&&other.hp>0&&distance(f,other)<155)this.damage(other,26)
       }
-      this.unstitch(f);this.signal('snag',f,a);this.damage(f,damage)
+      if(this.squad)this.threadMagic(f,a,b);this.unstitch(f);this.signal('snag',f,a);this.damage(f,damage)
     }
     move(f,dt){
       if(f.hp<=0)return;
+      if(f.side){
+        const d=f.base-f.y;
+        if(Math.abs(d)>3){f.y+=Math.sign(d)*Math.min(Math.abs(d),dt*153);return}
+        f.y=f.base;f.side=0
+      }
       if(f.kind==='boss')this.bossStep(f,dt);
+      else if(book.enemies[f.kind])this.tricks(f,dt);
       if(f.kind==='snip'||f.kind==='thief')this.special(f,dt);
       if(f.chill>0)f.chill=Math.max(0,f.chill-dt);
       if(f.recoil>0){
@@ -428,7 +460,7 @@ const FW = (() => {
       const k=bots[f.kind];
       let aim=null,priority=Infinity;
       for(const u of this.units){
-        if(u.hp<=0||u.x>f.x+4)continue;
+        if(f.hidden||f.air||u.captive||u.hp<=0||u.x>f.x+4)continue;
         const d=distance(f,u),isBear=u.kind==='bear';
         if(d>(isBear?kit.bear.r:112))continue;
         const cost=d-(isBear?225:0);
@@ -446,17 +478,18 @@ const FW = (() => {
       const dy=aim?aim.y-f.y:f.base+f.drift*Math.sin((2010-f.x)*.0032)-f.y;
       // Use normal movement for the rush so bears, snares and the pillow
       // still use the same collision checks at all playback speeds.
-      let factor=f.tug>0?2.35:1;
+      let factor=(f.tug>0?2.35:f.rush>0?1.6:1)*this.factor(f);
       if(f.chill>0)factor*=.48;
       if(this.mode==='story'&&this.stage===1&&f.kind==='wing'&&f.x>1400)factor*=1.4;
-      if(f.kind!=='boss'&&this.gale)factor*=1.28;
+      if(!f.major&&this.gale)factor*=1.28;
       const step=k.speed*factor*dt/(Math.hypot(dx,dy)||1);
       f.x-=dx*step;f.y=Math.min(796,Math.max(373,f.y+dy*step));
       if(f.x<=221){
-        f.hp=0;this.hearts--;this.removed++;
+        f.hp=0;this.hearts--;if(!f.extra)this.removed++;if(f.bag)this.stats.wreck++;
         this.lastLeak={kind:f.kind,y:f.y,wave:this.index+1};
         this.signal('leak',f);return;
       }
+      if(f.hidden||f.air)return;this.webTouch(f);if(!f.hp)return;
       if(!f.knotted)for(const knot of this.knots){
         if(knot.ends.every(u=>u.hp>0)&&distance(f,knot)<knotRadius){
           f.knotted=true;this.teamStats.knots++;this.signal('knot',knot);
@@ -475,34 +508,35 @@ const FW = (() => {
       }
     }
     act(u){
-      if(u.timer>0||u.kind==='kitty')return;
+      if(u.timer>0||u.kind==='kitty'||u.captive||u.net)return;
+      if(book.friends[u.kind])return this.castFriend(u,kit[u.kind]);
       const k=kit[u.kind];
       if(u.kind==='chick'){
         if(!this.supplyLeft)return;
-        this.energy+=u.amount;u.timer=k.period;u.fire=1;this.signal('pay',u);return;
+        this.energy+=u.amount;this.ledger.paid+=u.amount;u.timer=k.period;u.fire=1;this.signal('pay',u);return;
       }
       if(u.kind==='raccoon'){
         const friends=this.units.filter(v=>v.hp>0&&v!==u&&distance(u,v)<=u.r);
-        const friend=friends.find(v=>v.fray>0)||friends.filter(v=>v.hp<v.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+        const friend=friends.find(v=>v.net||v.fray>0&&!v.spent)||friends.filter(v=>v.hp<v.maxHp).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
         if(!friend)return;
         u.fire=1;u.timer=k.period;
-        if(friend.fray>0){
+        if(friend.net){friend.net=0;this.rethread();this.signal('mend',friend,u)}else if(friend.fray>0&&!friend.spent){
           friend.fray=0;this.teamStats.repairs++;this.rethread();this.signal('mend',friend,u)
         }else{
           friend.hp=Math.min(friend.hp+36,friend.maxHp);this.signal('patch',friend,u)
         }
         return
       }
-      const targets=this.foes.filter(f=>f.hp>0&&distance(u,f)<=u.r);
+      const targets=this.foes.filter(f=>this.visible(u,f));
       if(!targets.length)return;
       u.fire=1;u.timer=k.period;this.signal('fire',u);
       if(u.kind==='bear'){
         for(const f of targets)this.strike(f,'bear');
       }else{
-        const target=targets.reduce((a,b)=>a.x<b.x?a:b);
+        const target=targets.find(v=>v===this.marked)||targets.reduce((a,b)=>a.x<b.x?a:b);
         if(u.kind==='sheep'){
           this.signal('frost',target,u);
-          for(const f of this.foes)if(f.hp&&distance(f,target)<145){f.chill=Math.max(f.chill||0,2.55);this.strike(f,u.kind)}
+          for(const f of this.foes)if(f.hp&&!f.hidden&&distance(f,target)<145){f.chill=Math.max(f.chill||0,2.55);this.strike(f,u.kind)}
         }else if(u.kind==='elephant'){
           const pile=targets.map(f=>[f,targets.filter(v=>distance(f,v)<140).length]);
           const [aim]=pile.sort((a,b)=>b[1]-a[1]||a[0].x-b[0].x)[0];
@@ -513,8 +547,8 @@ const FW = (() => {
              side:Math.abs((f.x-u.x)*dy-(f.y-u.y)*dx)/l}));
           const pierced=range.filter(q=>q.dot>=0&&q.side<=87).sort((a,b)=>a.dot-b.dot).slice(0,3);
           this.signal('needle',u,pierced.at(-1).f);
-          for(const q of pierced)this.strike(q.f,u.kind)
-        }else this.shots.push({x:u.x,y:u.y-114,target});
+          for(const q of pierced)this.strike(q.f,u.kind,u)
+        }else this.shots.push({x:u.x,y:u.y-114,unit:u,target});
       }
     }
     fly(dt){
@@ -525,14 +559,14 @@ const FW = (() => {
           s.y=s.sy+(s.ty-54-s.sy)*p-175*Math.sin(Math.PI*p);
           if(p<1)return true;
           this.signal('cotton',{x:s.tx,y:s.ty});
-          for(const f of this.foes)if(f.hp&&Math.hypot(f.x-s.tx,f.y-s.ty)<157)this.strike(f,'elephant');
+          for(const f of this.foes)if(f.hp&&!f.hidden&&Math.hypot(f.x-s.tx,f.y-s.ty)<157)this.strike(f,'elephant');
           return false
         }
         const f=s.target;if(!f.hp)return false;
         const dx=f.x-s.x,dy=f.y-76-s.y;
         const d=Math.hypot(dx,dy),step=dt*1070;
         if(d<=step+18){
-          this.strike(f,'bunny');return false;
+          this.strike(f,s.kind||'bunny',s.unit);return false;
         }
         s.x+=dx*step/d;s.y+=dy*step/d;return true;
       });
@@ -545,13 +579,15 @@ const FW = (() => {
       if(this.units.some(u=>!u.hp)){
         this.units=this.units.filter(u=>u.hp>0);this.rethread();
       }
+      if(this.reverse){if(!this.hearts)this.finish('won');else if(this.time>=this.limit)this.finish('lost');return}
+      if(this.mode==='rescue'&&this.saved<2&&this.time>=this.limit){this.finish('lost');return}
       if(this.hearts<=0){this.finish('lost');return}
-      if(this.removed!==this.queue.length)return;
+      if(this.removed!==this.queue.length||this.foes.length)return;
+      if(this.mode==='rescue'&&this.saved<2&&this.index+1===this.count)return;
       if(this.index+1===this.count){this.finish('won');return}
-      this.index++;this.shots=[];this.prepare();
-      if(this.mode==='story')this.energy+=30;
-      if(this.mode==='sewing')this.energy+=65;
-      for(const u of this.units){u.resisted=false;u.fray=0}
+      this.index++;this.shots=[];this.mines=[];this.marked=null;this.prepare();
+      this.energy+=this.bonus;
+      for(const u of this.units){u.resisted=false;u.net=0;if(!u.spent)u.fray=0}
       this.rethread();
       if(this.mode!=='survival'){
         this.phase='plan';
@@ -566,15 +602,17 @@ const FW = (() => {
       this.pulseCool=Math.max(0,this.pulseCool-dt-1e-12);
       if(this.collecting&&this.supplyLeft>0){
         this.gift-=dt;
-        if(this.gift<=1e-8){this.gift+=10;this.energy+=15;this.signal('supply',{})}
+        if(this.gift<=1e-8){this.gift+=this.reverse?5:10;this.energy+=this.supply;this.ledger.income+=this.supply;this.signal('supply',{amount:this.supply})}
       }
       while(this.cursor<this.queue.length&&this.queue[this.cursor].at<=this.elapsed+1e-8)this.enter(this.queue[this.cursor++]);
+      this.drift(dt);
       for(const obj of this.units.concat(this.foes)){
+        this.tickExtra(obj,dt);
         if(obj.fray>0){
           obj.fray=Math.max(0,obj.fray-dt-1e-12);
-          if(!obj.fray){this.rethread();this.signal('restitch',obj)}
+          if(!obj.fray){obj.spent=false;this.rethread();this.signal('restitch',obj)}
         }
-        obj.timer=Math.max(0,obj.timer-dt-1e-12);
+        obj.timer=Math.max(0,obj.timer-dt*(obj.haste?1.55:1)-1e-12);
         obj.slow=Math.max(0,obj.slow-dt-1e-12);
         obj.hurt=Math.max(0,obj.hurt-dt*5);
         obj.fire=Math.max(0,obj.fire-dt*3.5);
@@ -586,6 +624,8 @@ const FW = (() => {
       this.fly(dt);this.sweep();
     }
   }
-  return {Run,kit,bots,levels,spacing,linkPairs,medals,windTime,squadModes,validCrew,defaultCrew,starKnots,threads,short,cutTime,knotRadius};
+  const rules=typeof stitchRules!=='undefined'?stitchRules:require('./mechanics.js');
+  Object.assign(Run.prototype,rules({kit,bots,book,distance,cross}));
+  return {Run,kit,bots,canChoose,book,levels,spacing,linkPairs,medals,windTime,squadModes,validCrew,defaultCrew,starKnots,threads,short,cutTime,knotRadius};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=FW;

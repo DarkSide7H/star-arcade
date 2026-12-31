@@ -2,12 +2,27 @@
 const Stage=(()=>{
  const c=document.getElementById('arena').getContext('2d',{alpha:false});
  const {sin,cos,PI,abs,max,min}=Math,TAU=2*PI,white='#fffbde',gold='#ffcf39',mint='#72ffe5',ink='#5a376c',pink='#ff759b';
- const sprites={},sizes={bunny:251,bear:226,chick:183,kitty:218,puff:176,wing:169,tank:222,boss:303,sheep:225,elephant:244,raccoon:215,hedgehog:218,snip:183,thief:175};
+ const sprites={},sizes={bunny:251,bear:226,chick:183,kitty:218,puff:176,wing:169,tank:222,boss:303,sheep:225,elephant:244,raccoon:215,hedgehog:218,snip:183,thief:175,
+  dig:197,balloon:216,magnet:197,weaver:192,split:202,drum:206,porter:206,mirror:196,
+  tailor:312,whale:336,rook:316,luna:326,sloth:212,hamster:196,penguin:219,dog:210,spider:201,
+  rooster:211,hippo:233,fox:215,otter:205,bat:218,deer:225,seal:219};
  const art=file=>{const a=new Image();a.src=file+'.webp';return a};
- const beds=['bed','dream2','dream3','dream4','dream5','sewing'].map(art);
- for(const k of Object.keys(sizes))sprites[k]=[art(k+'-poses'),art(k)];
+ const gallery=['bed','dream2','dream3','dream4','dream5',...NightBook.scenes.slice(1)];
+ const blocks=[],beds=[art('bed')],special=makeEffects(c,sizes);
+ const scene=g=>g.mode==='story'?g.chapter?4+g.chapter:Math.min(4,g.stage):
+   ({sewing:5,mini:1,survival:2,puzzle:2,endless:4,reverse:3,rescue:1,random:0})[g.mode];
+ const sprite=k=>sprites[k]??=[art(k+'-poses'),art(k)];
  let t=0,fx=[],quiet=false,flash=0;
- function reset(){t=0;fx=[];flash=0}
+ function reset(g){
+  t=0;fx=[];flash=0;special.reset();
+  if(g.blocks.length&&!blocks.length)blocks.push(art('block1'),art('block2'));
+  const i=scene(g);beds[i]??=art(gallery[i]);
+  for(let j=1;j<beds.length;j++)if(j!==i)delete beds[j];
+  const keys=new Set([...g.options,...g.units.map(u=>u.kind),...g.queue.map(o=>o.kind)]);
+  for(const k of Object.keys(sprites))if(!keys.has(k)){delete sprites[k];delete atlas[k]}
+  for(const k of keys)sprite(k);
+  prime([...keys])
+ }
  function stroke(points,col,w=3){
   c.strokeStyle=col;c.lineWidth=w;c.beginPath();
   for(const [x,y] of points)c.lineTo(x,y);c.stroke()
@@ -54,13 +69,11 @@ const Stage=(()=>{
  // their silhouettes. A small gutter prevents bleeding from adjacent poses.
  const atlas={};
  // Warm a single sheet per idle slice without blocking the first play input.
- const warm=Object.keys(sprites);
- function prime(){
-  const k=warm.shift(),sheet=sprites[k][0];
-  if(sheet.naturalWidth)frames(k,sheet);
-  if(warm.length)(window.requestIdleCallback||window.setTimeout)(prime)
+ function prime(keys){
+  const k=keys.shift(),sheet=sprites[k]?.[0];
+  if(sheet?.naturalWidth)frames(k,sheet);
+  if(keys.length)(window.requestIdleCallback||window.setTimeout)(()=>prime(keys))
  }
- window.addEventListener('load',()=>setTimeout(prime,60),{once:true});
  function frames(kind,sheet){
   if(atlas[kind])return atlas[kind];
   const a=document.createElement('canvas');a.width=4*280;a.height=3*280;
@@ -125,6 +138,7 @@ const Stage=(()=>{
   stroke([[-v,-v],[v,v]],white,3);stroke([[-v,v],[v,-v]],white,3);c.restore()
  }
  function event(name,o,source){
+  special.event(name,o,source);
   const {kind,x,y}=o;
   switch(name){
    case 'needle':add('stitch',x,y-74,.27,{tx:source.x,ty:source.y-68,col:'#ffe2ac'});break;
@@ -190,7 +204,7 @@ const Stage=(()=>{
   }
  }
  function paint(x,y,kind,frame,s){
-  const [sheet,icon]=sprites[kind];
+  const [sheet,icon]=sprite(kind);
   if(sheet.naturalWidth){
    const pad=12*s/256;
    c.drawImage(frames(kind,sheet),frame%4*280,(frame>>2)*280,280,280,x-s/2-pad,y-s*.908-pad,s+2*pad,s+2*pad)
@@ -263,11 +277,11 @@ const Stage=(()=>{
   }
  }
  function cloth(g){
-  const level=g.mode==='story'?g.stage:({sewing:5,mini:1,survival:2,puzzle:2,endless:4})[g.mode];
+  const level=scene(g);
   const bed=beds[level].naturalWidth?beds[level]:beds[0];
   if(bed.naturalWidth)c.drawImage(bed,0,0,1920,1080);
   else{c.fillStyle='#ada4d3';c.fillRect(0,0,1920,1080)}
-  const tint=['#3222671b','#59144518','#03645118','#3140613a','#34256324','#54276517'][level];
+  const tint=['#3222671b','#59144518','#03645118','#3140613a','#34256324','#54276517','#386aab14','#7e451f14','#43236a12'][level];
   c.fillStyle=tint;c.fillRect(0,0,1920,1080);
   c.fillStyle=edge;c.fillRect(0,0,1920,1080);
   // A warm nightlight marks the pillow. Its light changes with danger.
@@ -295,7 +309,7 @@ const Stage=(()=>{
    const x=(i*357.95+t*12)%1920,y=(i*89.11)%1080;
    spark(x,y,3+(1+sin(i*18+t*3))*4,'#fff7c683')
   }
-  const warning=g.warning;
+  const warning=g.warning?.flank?g.warning:null;
   if(warning||g.flank&&g.phase==='plan'){
    const up=(warning?.flank||g.flank)==='上',top=up?349:585;
    const progress=warning?1-warning.wind/FW.windTime:0;
@@ -419,8 +433,87 @@ const Stage=(()=>{
   c.beginPath();c.roundRect(x-width/2-4,y-4,width+8,18,9);c.fillStyle='#54386ac7';c.fill();
   if(f>0){c.beginPath();c.roundRect(x-width/2,y,max(5,width*f),10,5);c.fillStyle=col;c.fill()}
  }
+ function terrain(g,focus){
+  c.save();
+  const q=quiet?0:t;
+  if(g.chapter===4){
+   const y=Math.floor(g.time/12)%2?583:304;
+   const shade=c.createLinearGradient(0,y,0,y+278);
+   shade.addColorStop(0,'#39255525');shade.addColorStop(.5,'#24104082');shade.addColorStop(1,'#32174e4c');
+   c.fillStyle=shade;c.fillRect(0,y,1920,278);
+   for(let i=0;i<30;i++)spark((i*419+q*27)%1919,y+22+(i*163)%225,5,'#c6b9eea5')
+  }
+  if(g.river){
+   const path=Array.from({length:67},(_,i)=>[230+i*25,570+53*sin((230+i*25)/151)]);
+   stroke(path,'#155ba17a',94);stroke(path,'#96edff8a',83);
+   c.save();c.setLineDash([12,18]);c.lineDashOffset=q*29*g.stream;
+   for(const d of [-44,44])stroke(path.map(([x,y])=>[x,y+d]),'#f8ffffc9',5);
+   c.restore();
+   for(let i=2;i<64;i+=5){
+    const [x,y]=path[i],d=g.stream;
+    stroke([[x-13,y-7*d],[x,y+5*d],[x+13,y-7*d]],'#e5ffffd7',7)
+   }
+  }
+  for(const u of g.units){
+   if(['seal','deer','penguin','rooster'].includes(u.kind)&&!u.net&&!u.captive&&(g.phase==='plan'||u===focus||u.fire)){
+    const r={seal:269,deer:380,penguin:277,rooster:318}[u.kind];
+    c.save();c.setLineDash([8,14]);ellipse(u.x,u.y,r,r,'#ffffcc0e',4,u.kind==='deer'?'#ffe796bb':'#c6fffeba');c.restore()
+   }
+  }
+  for(const {x,y} of g.blocks){
+   const image=blocks[x>900?1:0];
+   ellipse(x+3,y+51,87,25,'#4f315646');
+   if(image?.naturalWidth)c.drawImage(image,x-93,y-112,186,186);
+   else {ellipse(x,y,80,80,'#edaa88');star(x,y,36)}
+  }
+  for(const web of g.webs){
+   c.save();c.beginPath();
+   for(const a of web.points)c.lineTo(a.x,a.y);
+   c.closePath();c.fillStyle=web.quad?'#ffce7540':'#8affda42';c.fill();
+   c.beginPath();
+   const peer=g.pair(web.cat)?.[1];
+   for(const [a,b] of web.edges){
+    if(a===web.cat&&b===peer||b===web.cat&&a===peer)continue;
+    const slack=quiet?3:4+Math.sin(q*4.4+a.x)*3;
+    c.moveTo(a.x,a.y-8);c.quadraticCurveTo((a.x+b.x)*.5,(a.y+b.y)*.5+slack,b.x,b.y-8)
+   }
+   c.lineJoin='round';c.lineWidth=16;c.strokeStyle='#492e6580';c.stroke();
+   c.lineWidth=11;c.strokeStyle=web.quad?'#ffc665':'#59c7b1';c.stroke();
+   c.setLineDash([9,12]);c.lineDashOffset=-q*40;c.lineWidth=6;c.strokeStyle=white;c.stroke();c.restore()
+  }
+  for(const [a,b] of g.nets){
+   stroke([[a.x,a.y-19],[b.x,b.y-19]],'#744984ab',10);c.save();c.setLineDash([6,8]);
+   stroke([[a.x,a.y-19],[b.x,b.y-19]],'#fff7fdde',6);c.restore()
+  }
+  if(g.reverse){
+   c.fillStyle='#7035ac42';c.beginPath();c.roundRect(1300,370,510,425,36);c.fill();
+   if(g.phase==='plan')caption(1555,338,'梦团入场区',30)
+  }
+  c.restore()
+ }
+ function costume(wear,x,y,w){
+  if(!wear)return;
+  c.save();c.translate(x,y);c.scale(w/215,w/215);c.lineJoin='round';
+  if(wear==='hat'){
+   c.translate(14,-152);c.rotate(.19);
+   stroke([[-29,0],[0,-44],[29,0]],'#414997',17);
+   c.fillStyle='#739de0';c.fill();
+   ellipse(0,-49,13,13,'#ffe7a3',4,white);ellipse(0,0,38,8,white,3,'#94599e')
+  }else if(wear==='bow'){
+   c.translate(-40,-131);c.rotate(-.35);
+   for(const d of [-1,1]){
+    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(d*40,-42,d*34,0);c.quadraticCurveTo(d*40,34,0,0);
+    c.fillStyle='#fc7598';c.strokeStyle='#fff2cb';c.lineWidth=4;c.fill();c.stroke()
+   }
+   ellipse(0,0,10,10,'#ffac88',3,'#8e4159')
+  }else{
+   stroke([[-32,-47],[0,-39],[36,-51],[47,-23]],'#196568',22);
+   stroke([[-32,-49],[0,-41],[36,-53],[47,-25]],'#4ccbb6',15);star(31,-50,9)
+  }
+  c.restore()
+ }
  function actor(u,g,focus){
-  const {kind,x,y,slow}=u,ally=!!FW.kit[kind],w=sizes[kind];
+  const {kind,x,slow}=u,y=u.y+(quiet?0:u.waveOffset||0),ally=!!FW.kit[kind],w=sizes[kind]*(u.small?.64:1);
   const speed=kind==='wing'?13:kind==='boss'?4.2:7;
   const local=t+(u.base??u.y)*.021+(ally?x*.011:0);
   const feet=abs(sin(local*speed*.5));
@@ -428,7 +521,7 @@ const Stage=(()=>{
   const idle=local%4.77;
   const ready=ally&&u.timer>0&&u.timer<.15&&kind!=='chick'&&g.phase==='live'&&
    g.foes.some(f=>Math.hypot(f.x-x,f.y-y)<=u.r);
-  const frame=quiet?0:rest>.5?8:u.cutting>0?5+Math.floor(local*5)%3:u.grabbed&&u.loot&&local%1.7<.35?6:attack>.04?min(7,5+Math.floor((1-attack)*3)):ready?4:slow>0?9:
+  const frame=quiet?0:u.captive||u.net?9:rest>.5?8:u.cutting>0||u.wind>0?5+Math.floor(local*5)%3:u.grabbed&&u.loot&&local%1.7<.35?6:attack>.04?min(7,5+Math.floor((1-attack)*3)):ready?4:slow>0?9:
    ally?idle<.14?3:idle<.59?2:idle<2.22?1:0:Math.floor(local*7)%3;
   const lift=quiet?0:!ally&&!slow&&!attack?(kind==='wing'?38:11)*feet:
    attack*(kind==='bear'?8:17)+max(0,4*sin(local*4));
@@ -437,7 +530,7 @@ const Stage=(()=>{
   const width=kind==='boss'?116:w*.334;
   if(ready&&!quiet)glow(honey,x+42,y-69,64);
   if(kind==='chick'&&u.timer<1.1)glow(honey,x,y-78,w*.73);
-  if(kind==='boss')glow(rose,x,y-90,w*.65);
+  if(u.major)glow(rose,x,y-90,w*.65);
   if(u.chill>0){
    ellipse(x,y,width,17,'#93e4ff6f',4,'#dcffff');
    for(let j=0;j<4;j++)spark(x+cos(j*3.8)*width,y-14-15*(quiet?0:sin(t*4+j)),9,'#d1ffff')
@@ -446,8 +539,25 @@ const Stage=(()=>{
   c.save();
   if(focus&&focus!==u&&abs(focus.x-x)<.53*w&&abs(y-focus.y)<w*.85&&
     (focus.y<=y||!ally&&FW.kit[focus.kind]))c.globalAlpha=.43;
-  paint(x+step,y-lift,kind,frame,w);
+  const dy=u.air?40:0;
+  if(u.hidden||u.captive)c.globalAlpha=.6;
+  if(u.hidden){ellipse(x,y,w*.4,20,'#705591a8');c.beginPath();c.rect(x-w,y-w*.41,w*2,w*.54);c.clip()}
+  paint(x+step,y-lift-dy,kind,frame,w);
+  if(ally)costume(g.wear?.[kind],x+step,y-lift,w);
   c.restore();
+  if(u.net||u.captive){
+   for(let i=-1;i<=1;i++)stroke([[x-w*.26,y-w*(.24+i*.07)],[x+w*.28,y-w*(.35+i*.07)]],'#fff5cff0',6);
+   caption(x,y-w*.8,u.captive?'点醒':Math.ceil(u.net)+' 秒',28)
+  }
+  if(u.haste||u.rush)stroke([[x-w*.3,y+6],[x,y+12],[x+w*.3,y+6]],'#fff98e',6);
+  if(u.mirror)for(let i=0;i<u.mirror;i++)spark(x-42+i*22,y-w*.57,10,'#fffcd9');
+  if(u.bag)paint(x+39,y-12,u.bag.kind,8,90);
+  if(u===g.marked||u.wind){
+   ellipse(x,y,w*.38,24,'#ff707452',5,'#fff1be');
+   const xx=x+w*.35,yy=max(190,y-w*.62);
+   stroke([[xx-15,yy-12],[xx,yy],[xx+15,yy-12]],'#76354f',19);
+   stroke([[xx-15,yy-12],[xx,yy],[xx+15,yy-12]],'#ffca76',10)
+  }
   if(u.armored){
    const a=x+step-w*.252,b=y-lift-w*.48;
    button(a,b,20,-.24)
@@ -469,8 +579,8 @@ const Stage=(()=>{
   for(const u of actors){
    const {kind,x,y,hp}=u,w=sizes[kind],ally=!!FW.kit[kind];
    if(kind==='chick'&&!tying)bar(x,y+16,78,1-u.timer/12,gold);
-   if(hp>=u.maxHp&&kind!=='boss')continue;
-   const len=kind==='boss'?185:97;
+   if(hp>=u.maxHp&&!u.major)continue;
+   const len=u.major?185:97;
    let b=y-w*(kind==='bunny'?.93:.82)-(u.cutting>0?77:12);
    // Stack meters above nearby faces, leaving the combat silhouettes readable.
    for(const v of actors){
@@ -481,7 +591,7 @@ const Stage=(()=>{
    for(let i=0;i<6&&taken.some(a=>abs(a[0]-x)<(len+a[2])*.5+6&&abs(a[1]-b)<22);i++)b-=23;
    if(b<162&&kind!=='boss'&&u!==focus)continue;
    b=max(164,b);
-   if(kind==='boss')caption(min(x,1830),b-29,u.wind?'蓄力中':u.enraged?'月风 · 噩梦团':'噩梦团',29,'#ffe7a4');
+   if(u.major)caption(min(x,1800),b-29,u.wind?'蓄力中':(u.enraged?'狂暴 · ':'')+FW.bots[kind].title,29,'#ffe7a4');
    bar(x,b,len,hp/u.maxHp,ally?mint:pink);taken.push([x,b,len])
   }
   if(focus){
@@ -509,14 +619,15 @@ const Stage=(()=>{
  }
  function draw(g,dt,kind,cursor,focus,calm,tying=false){
   quiet=calm;t+=dt;flash=max(0,flash-dt);c.lineCap=c.lineJoin='round';cloth(g);
+  terrain(g,focus);special.ground(g,t,quiet);
   const plan=g.phase==='plan';
-  const ghost=cursor&&kind?{...cursor,kind,r:g.radius(kind)}:null;
+  const ghost=cursor&&kind?{...cursor,kind,r:g.reverse?0:g.radius(kind)}:null;
   if((plan||kind)&&g.active){
    c.save();c.strokeStyle='#fff6d7c7';c.lineWidth=4;c.setLineDash([16,12]);
-   c.fillStyle='#f2fff719';c.beginPath();c.roundRect(305,365,920,435,27);c.fill();c.stroke();c.restore()
+   c.fillStyle='#f2fff719';c.beginPath();c.roundRect(g.reverse?1295:305,365,g.reverse?520:920,435,27);c.fill();c.stroke();c.restore()
   }
   const blocked=ghost&&g.check(kind,ghost.x,ghost.y);
-  if(focus)zone(focus);else if(ghost&&!blocked)zone(ghost);
+  if(focus)zone({...focus,r:g.range(focus)});else if(ghost&&!blocked)zone({...ghost,r:g.range(ghost)});
   if(g.teaching&&!ghost&&!focus){
    const a=kind==='chick'?475:839,b=578;
    glow(honey,a,b,127,76);
@@ -528,11 +639,16 @@ const Stage=(()=>{
    const w=sizes[u.kind];
    glow(shade,u.x+7,u.y+1,w*.435,w*.143);glow(shade,u.x,u.y-2,w*.32,w*.088)
   }
-  const cords=ghost&&!blocked?FW.linkPairs([...g.units,ghost]):g.pairs;
-  for(const [a,b] of cords)if(!a.fray&&(a===ghost||b===ghost||focus===a||focus===b))
+  const cords=ghost&&!blocked?FW.linkPairs([...g.units.filter(u=>!u.captive),ghost]):g.pairs;
+  for(const [a,b] of cords)if(!a.fray&&!a.net&&(a===ghost||b===ghost||focus===a||focus===b))
    stroke([[a.x,a.y],[b.x,b.y]],g.mode==='story'&&g.stage===2?'#ffe97b45':'#67fff432',208);
   let first=true;const busy=[];
   for(const q of g.preview){
+   if(q.side){
+    const y=q.side===1?820:369,x=q.x,d=q.side;
+    stroke([[x-14,y+d*15],[x,y],[x+14,y+d*15]],ink,21);
+    stroke([[x-14,y+d*15],[x,y],[x+14,y+d*15]],white,9);continue
+   }
    if(busy.some(y=>abs(q.y-y)<54))continue;busy.push(q.y);
    const x=1871+(quiet?0:sin(t*6)*6),y=q.y-37;
    stroke([[x+18,y-18],[x,y],[x+18,y+18]],'#784c78',22);
@@ -544,7 +660,7 @@ const Stage=(()=>{
     caption(1687,base-sizes[q.kind]*.89-25,FW.bots[q.kind].title,32)
    }
   }
-  if(plan)forecast(g);
+  if(plan&&!g.reverse)forecast(g);
   if(g.mode==='puzzle'&&!plan&&g.active){
    for(const [bit,b] of [[1,419],[2,738]]){
     const done=g.stats.sides&bit;
@@ -559,10 +675,10 @@ const Stage=(()=>{
   }
   for(const u of actors)if(FW.kit[u.kind])actor(u,g,focus);
   const knots=g.squad&&ghost&&!blocked?FW.starKnots(cords.filter(([a])=>!a.fray)):g.knots;
-  for(const [a,b] of cords)leash(a,b,a===ghost||b===ghost,g,knots);
+  for(const [a,b] of cords)if(!a.net)leash(a,b,a===ghost||b===ghost,g,knots);
   if(g.squad){
    for(const knot of knots)knotMark(knot,knot.ends.includes(focus)||knot.ends.includes(ghost));
-   if(tying&&focus)for(const u of g.units)if(u.kind!=='kitty'&&Math.hypot(u.x-focus.x,u.y-focus.y)<=focus.r){
+   if(tying&&focus)for(const u of g.units)if(!u.captive&&u.kind!=='kitty'&&Math.hypot(u.x-focus.x,u.y-focus.y)<=focus.r){
     ellipse(u.x,u.y,83,25,'#66fed85c',6,'#fffceb');
     const y=u.y+15,w=53;
     c.beginPath();c.roundRect(u.x-w,y-20,2*w,43,21);c.fillStyle='#43305de8';c.fill();
@@ -570,7 +686,7 @@ const Stage=(()=>{
    }
   }
   for(const u of actors)if(FW.bots[u.kind])actor(u,g,focus);
-  labels(actors,focus,tying);
+  special.top(g,t,quiet,focus);labels(actors,focus,tying);
   if(g.teaching&&!ghost&&!focus&&!kind)caption(839,651,'点这里放棉花兔',32);
   if(ghost){
    const {x,y}=ghost;
@@ -582,7 +698,7 @@ const Stage=(()=>{
    c.save();c.globalAlpha=blocked?.43:.8;paint(x,y,kind,0,sizes[kind]);c.restore();
    if(blocked)caption(x,y-62,'×',63,'#ff889b')
   }
-  for(const s of g.shots)if(s.lob)cotton(s);else trail(s);
+  for(const s of g.shots)if(s.lob)cotton(s);else if(s.kind!=='fox')trail(s);
   effects()
  }
  return {draw,event,reset,sizes}
