@@ -33,7 +33,9 @@ const UI = (() => {
     rig.style.setProperty('--zoom',Math.min(Math.max(x,y)/1920, Math.min(x,y)/1080));
   }
   const btn=(action,label,style='')=>'<button class="shell '+style+'" data-action="'+action+'">'+label+'</button>';
+  let featured;
   function dialog(type,title,body){
+    featured?.stop();featured=null;
     layer=type;
     city.hidden=type!=='pause'&&(!!type||menu.hidden);
     modal.hidden=!type;
@@ -48,7 +50,7 @@ const UI = (() => {
     clearTimeout(tipTimer);tip='';tipUntil=0;noteText='';
     notice.hidden=details.hidden=alert.hidden=true;lastFocus=null;match=null;
   }
-  function home(){resetTip();menu.hidden=false;battle.hidden=true;dialog('')}
+  function home(){Life.clear();resetTip();menu.hidden=false;battle.hidden=true;dialog('')}
   function game(){resetTip();menu.hidden=true;battle.hidden=false;dialog('')}
   let chapter;
   const novel=NightBook;
@@ -152,7 +154,7 @@ const UI = (() => {
     const perPage=allowed.slice(page*per,page*per+per);
     const tiles=perPage.map(key=>{
       const k=FW.kit[key];
-      return '<button class="choice shell '+key+'" data-pick="'+key+'">'+img(key)+'<span><b>'+k.title+'</b><small>'+k.role+'</small><span class="cost">'+icon('star','star')+k.cost+'</span></span><i></i></button>'
+      return '<button class="choice shell '+key+'" data-pick="'+key+'">'+Wardrobe.badge(key,Den.wear(save.watch.rooms,key))+'<span><b>'+k.title+'</b><small>'+k.role+'</small><span class="cost">'+icon('star','star')+k.cost+'</span></span><i></i></button>'
     }).join('');
     const pages=Math.ceil(allowed.length/per);
     const peek=visible.find(k=>novel.captains.includes(k))||visible.at(-1);
@@ -175,7 +177,7 @@ const UI = (() => {
       const i=list.indexOf(b.dataset.pick);
       b.setAttribute('aria-pressed',String(i>=0));set(b.querySelector('i'),i<0?'+':i+1)
     });
-    content.querySelector('.chosen').innerHTML=list.map(k=>'<button data-drop="'+k+'">'+img(k)+FW.kit[k].title+'　×</button>').join('')+
+    content.querySelector('.chosen').innerHTML=list.map(k=>'<button data-drop="'+k+'">'+Wardrobe.badge(k,Den.wear(save.watch.rooms,k))+FW.kit[k].title+'　×</button>').join('')+
       Array.from({length:5-list.length},()=>'<span>空位</span>').join('');
     const valid=FW.validCrew(list);
     set(content.querySelector('.tailor'),text||(list.length===5&&!valid?'至少带一位能直接攻击的伙伴':draft.g.tip));
@@ -233,8 +235,14 @@ const UI = (() => {
   function sample(key){
     const ally=FW.kit[key], u=ally||FW.bots[key];
     content.querySelectorAll('[data-sample]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sample===key)));
-    content.querySelector('article').innerHTML=img(key)+'<h2>'+u.title+'</h2><div class="stats">'+
+    featured?.stop();
+    const item=Den.wear(save.watch.rooms,key);
+    const still=Life.calm(save.quiet);
+    const face='<button class="demonstrate" data-action="showMove" aria-label="看'+u.title+'的小动作" '+(still?'disabled':'')+'>'+
+      Wardrobe.badge(key,item)+'</button>';
+    content.querySelector('article').innerHTML=face+'<h2>'+u.title+'</h2><div class="stats">'+
       (ally?icon('star','star')+ally.cost:'')+icon('heart')+u.hp+'</div><p>'+u.desc+'</p>'+(FW.threads[key]?'<p class="linktip">牵线 · '+FW.threads[key][1]+'</p>':'')+'<p class="quote">「'+(lines[key]||u.quote)+'」</p>';
+    featured=Life.mount(content.querySelector('article .wear-badge'),key,item,'book',still)
   }
   function toggles(){
     return '<div class="toggles">'+['mute','quiet'].map((key,i)=>
@@ -265,10 +273,12 @@ const UI = (() => {
     const reason=g.reverse?'让枕头团靠前吸引火力，气球团飞过毛线。':g.mode==='rescue'&&g.saved<2&&g.time>=38?'救援超时。先靠近两位伙伴，再分别点醒他们。':g.lastLeak?leak(g):g.tip;
     const resource=g.energy>=g.pointCost?'余星 '+g.energy+'，可提前增援':g.stats.wreck>=3?'前排离场较多，留一位治疗或拦截':'';
     const reward=won?rating(g.reverse?3:g.hearts)+award(g,true)+(g.earned||unlock?'<p class="prize">'+(unlock?'新伙伴 · '+unlock+'　':'')+(g.earned?'布扣 +'+g.earned:'')+'</p>':''):'<p>'+reason+'</p>'+(!g.reverse&&g.lastLeak&&resource?'<p class="prize">'+resource+'</p>':'');
-    dialog('result',title,'<div class="outcome">'+img(won?'bunny':'bear')+'<div><h2>'+summary+'</h2>'+reward+
+    const lead=g.reverse?(g.foes[0]?.kind||'wing'):(g.units.find(u=>!u.captive&&g.wear[u.kind])?.kind||g.units.find(u=>!u.captive)?.kind||g.options[0]||'bear');
+    dialog('result',title,'<div class="outcome">'+Wardrobe.badge(lead,g.wear[lead])+'<div><h2>'+summary+'</h2>'+reward+
       (g.reverse?'':'<div class="stats">击退 '+g.kills+' 只梦团</div>')+report(g)+'</div></div><div class="actions">'+btn('home','回主菜单')+
       (g.squad?btn('reselect','换阵再试','sky'):'')+btn('retry',won?'再玩一次':'再试一次',next?'mint':'bear')+
       (story&&won&&stage===29?btn('den','回小屋','mint'):next?'<button class="shell bear" data-mode="story" data-stage="'+(stage+1)+'">'+icon('play')+'下一关</button>':'')+'</div>');
+    featured=Life.mount(content.querySelector('.outcome .wear-badge'),lead,g.wear[lead],won?'win':'lose',save.quiet)
   }
   function drawTip(){
     const s=noteText||(performance.now()<tipUntil?tip:'');
@@ -289,7 +299,11 @@ const UI = (() => {
     if(match!==g||skill.dataset.phase!==phase||hud['wave-now'].textContent!==String(wave)){
       if(match!==g){
         battle.classList.toggle('full',g.options.length>=5);
-        for(const k of g.options){const el=cards.get(k);if(!el.querySelector('img').getAttribute('src'))el.querySelector('img').src=k+'.webp';pulse.before(el)}
+        for(const k of g.options){
+          const el=cards.get(k);
+          el.querySelector('.wear-slot').innerHTML=Wardrobe.badge(k,g.wear?.[k]);
+          pulse.before(el)
+        }
       }
       match=g;
       tip=planning?g.tip:'';
@@ -366,8 +380,12 @@ const UI = (() => {
       const item=FW.kit[k]||FW.bots[k];
       if(lastFocus!==(focus||kind)||k==='chick'||focus&&['tank','boss','thief','kitty'].includes(k)){
         lastFocus=focus||kind;
-        const portrait=details.querySelector('img');
-        if(portrait.getAttribute('src')!==k+'.webp')portrait.src=k+'.webp';
+        const portrait=details.querySelector('.wear-slot');
+        const look=k+'-'+(g.wear?.[k]||'');
+        if(portrait.dataset.look!==look){
+          portrait.dataset.look=look;
+          portrait.innerHTML=Wardrobe.badge(k,g.wear?.[k])
+        }
         const armor=focus?.armored?(focus.first==='bear'?'补一发星弹或用毛线破甲':focus.first==='bunny'?'补一记熊掌或用毛线破甲':'毛线破甲，或让兔与熊接力'):'枕套已拆开，攻击恢复全额';
         const peer=focus&&k==='kitty'?g.pair(focus)?.[1]:null;
         const yarn=!focus?'点场上的喵可改牵，交叉织星结':focus.fray>0?'断线 · '+Math.ceil(focus.fray)+' 秒后自动接回':
@@ -406,6 +424,7 @@ const UI = (() => {
       if(recycle.hidden!==hide)recycle.hidden=hide;
       if(!recycle.hidden)set(recycle.querySelector('span'),g.refund(focus));
     }
+    if(tip&&g.units.some(u=>u.y<452&&u.x>352&&u.x<1568))tip='';
     drawTip()
   }
   function click(e){
@@ -429,6 +448,7 @@ const UI = (() => {
       case 'modes':return modesPanel();
       case 'medals':return collection();
       case 'guide':return guidePanel();
+      case 'showMove':return featured?.act('show');
       case 'weaving':return weaving();
       case 'settings':return settings();
       case 'cycle':draft.enemyPage=1-draft.enemyPage;return choosePage();
@@ -442,7 +462,7 @@ const UI = (() => {
       case 'mute':
       case 'quiet':
         act[action]();
-        rig.classList.toggle('quiet',!!save.quiet);
+        rig.classList.toggle('quiet',Life.calm(save.quiet));
         b.setAttribute('aria-checked',String(!!save[action]));
         return;
       default:act[action]();
@@ -450,7 +470,13 @@ const UI = (() => {
   }
   function init(handlers,state){
     act=handlers;save=state;
-    rig.classList.toggle('quiet',!!save.quiet);
+    Life.reduce.addEventListener('change',()=>{
+      rig.classList.toggle('quiet',Life.calm(save.quiet));
+      const selected=content.querySelector('[data-sample][aria-pressed=true]');
+      if(selected)sample(selected.dataset.sample);
+      if(layer==='result'&&match)result(match,match.mode,match.stage)
+    });
+    rig.classList.toggle('quiet',Life.calm(save.quiet));
     for(const [key,unit] of Object.entries({...FW.kit,...Object.fromEntries(Object.entries(novel.invasions).map(([k,cost])=>[k,{title:FW.bots[k].title,cost}]))})){
       const card=$('#deck-card').content.firstElementChild.cloneNode(true);
       card.classList.add(key);card.dataset.kind=key;

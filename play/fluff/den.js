@@ -62,83 +62,17 @@ const Den=(()=>{
   return tabs.衣柜.includes(item)&&rooms?.owned?.includes?.(item)?item:null;
  }
  const defs=`<svg width="0" height="0" aria-hidden="true"><defs>
-  <linearGradient id="den-coral" x2=".15" y2="1"><stop stop-color="#ffd4c6"/><stop offset=".38" stop-color="#ff8794"/><stop offset=".82" stop-color="#ee597e"/><stop offset="1" stop-color="#af345e"/></linearGradient>
-  <linearGradient id="den-blue" x2=".18" y2="1"><stop stop-color="#a7f4ff"/><stop offset=".55" stop-color="#709bee"/><stop offset="1" stop-color="#544899"/></linearGradient>
-  <linearGradient id="den-teal" x2=".1" y2="1"><stop stop-color="#c5ffe2"/><stop offset=".42" stop-color="#6ee6cc"/><stop offset="1" stop-color="#209592"/></linearGradient>
   <linearGradient id="den-gold" x2=".3" y2="1"><stop stop-color="#fffed2"/><stop offset=".5" stop-color="#ffd776"/><stop offset="1" stop-color="#e48c43"/></linearGradient>
-  <linearGradient id="den-oak" x2="0" y2="1"><stop stop-color="#ffeaba"/><stop offset=".28" stop-color="#f7b97c"/><stop offset=".87" stop-color="#ba6c56"/><stop offset="1" stop-color="#854654"/></linearGradient>
-  <linearGradient id="den-night" x2="0" y2="1"><stop stop-color="#302e64"/><stop offset=".53" stop-color="#5558a3"/><stop offset="1" stop-color="#efaab1"/></linearGradient>
-  <path id="den-star" d="M0-25L8-10 25-7 13 6 16 23 0 15-16 23-13 6-25-7-8-10Z" fill="url(#den-gold)" stroke="#ffdf88" stroke-width="6" stroke-linejoin="round"/>
-  <path id="den-speck" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12" fill="#fff8cf"/>
-  <pattern id="den-stripe" width="106" height="90" patternUnits="userSpaceOnUse">
-   <path d="M18 0V90" stroke="#ffdfa9" stroke-width="58" opacity=".14"/>
-   <path d="M70 0V90" stroke="#794260" stroke-width="2" stroke-dasharray="6 5" opacity=".16"/>
-   <use href="#den-speck" transform="translate(88 30) scale(.84)" opacity=".4"/>
-  </pattern>
-  <pattern id="den-check" width="88" height="88" patternUnits="userSpaceOnUse"><path fill="#fff" opacity=".2" d="M0 0h44v88H0zM0 0h88v44H0z"/></pattern>
-  <radialGradient id="den-halo"><stop stop-color="#fff9af" stop-opacity=".9"/><stop offset="1" stop-color="#ffe580" stop-opacity="0"/></radialGradient>
-  <radialGradient id="den-rug" cy=".25"><stop stop-color="#ffd0b4"/><stop offset=".66" stop-color="#ffb59d"/><stop offset="1" stop-color="#ee838b"/></radialGradient>
-  <clipPath id="den-window"><path d="M339 491V282C339 50 883 50 883 282V491Z"/></clipPath>
  </defs></svg>`;
  const art={
-  bow:`<g stroke="#913c60" stroke-width="3.5" fill="url(#den-coral)"><path d="M61 61Q34 85 17 81Q7 69 10 45Q13 20 25 22Q46 25 61 47Q79 23 97 22Q113 22 110 66Q109 96 61 61Z"/><path d="M54 51 31 43M68 51 89 43M54 55 35 61M69 55 87 63" stroke="#ce4c70" stroke-width="5"/><rect x="46" y="36" width="29" height="34" rx="12"/></g><path d="M19 45Q19 20 41 39M52 47Q51 41 61 42" stroke="#fff0dc" stroke-width="5" fill="none"/>`,
-  hat:`<path d="M24 79Q33 4 69 22L101 48Q77 43 92 90" stroke="#44477a" stroke-width="4" fill="url(#den-blue)"/><use href="#den-star" transform="translate(57 50) rotate(-15) scale(.47)"/><g fill="#fff5cd" stroke="#a67365" stroke-width="3.5"><circle cx="99" cy="46" r="14"/><rect x="16" y="69" width="87" height="24" rx="12" transform="rotate(6 61 80)"/></g>`,
-  scarf:`<g stroke="#1d726f" stroke-width="4" fill="url(#den-teal)"><path d="M58 57Q82 62 83 97L108 88Q102 54 82 49"/><path d="M31 77Q23 57 58 42L84 43Q75 81 42 94Z"/><path d="M14 22Q49 42 104 22Q119 63 79 61Q5 65 14 22Z"/></g><path d="M21 36Q53 47 94 36M34 73 48 82M84 87 101 80" stroke="#f9ecb9" stroke-width="6" fill="none"/>`,
-  lamp:`<ellipse cx="60" cy="94" rx="35" ry="9" fill="url(#den-oak)"/><path d="M60 91V57" stroke="#b67459" stroke-width="10"/><path d="M66 9A37 37 0 1 0 99 63Q41 68 66 9Z" stroke="#be7041" stroke-width="3" fill="url(#den-gold)"/><use href="#den-star" transform="translate(86 34) rotate(12) scale(.52)"/><path d="M35 52Q39 57 43 52" fill="none" stroke="#71425a" stroke-width="3"/>`,
-  plant:`<path d="M59 74Q56 40 87 24M60 62 34 30" fill="none" stroke="#508878" stroke-width="7"/><path d="M53 66Q42 34 20 48Q27 66 53 66 M66 62Q76 41 99 44Q85 64 66 62" fill="url(#den-teal)"/><circle cx="33" cy="28" r="19" fill="url(#den-coral)"/><circle cx="83" cy="22" r="19" fill="url(#den-gold)"/><path d="M28 69H92L84 92Q74 106 39 97Z" fill="url(#den-blue)" stroke="#655082" stroke-width="3"/><rect x="23" y="59" width="74" height="16" rx="7" fill="#ffefc7" stroke="#a97760" stroke-width="3"/><path d="M47 85v2M72 85v2M57 88q3 4 6 0" stroke="#402c5a" fill="none" stroke-width="4"/>`,
-  mobile:`<path d="M14 27Q65 1 106 27" stroke="url(#den-oak)" stroke-width="10" fill="none"/><path d="M22 24V56M60 18V82M98 24V56" stroke="#b37565" stroke-width="3"/><use href="#den-star" transform="translate(22 55) rotate(6) scale(.61)"/><use href="#den-star" transform="translate(60 80) rotate(-9) scale(.73)"/><use href="#den-star" transform="translate(98 55) rotate(-8) scale(.61)"/>`,
   button:`<circle cx="60" cy="55" r="46" fill="url(#den-gold)" stroke="#b85a40" stroke-width="5"/><circle cx="60" cy="55" r="34" fill="#faac43" stroke="#fff5ac" stroke-width="4"/><path d="M46 41l28 28M74 41 46 69" stroke="#a85343" stroke-width="16"/><path d="M46 41l28 28M74 41 46 69" stroke="#fff9c6" stroke-width="8"/>`,
   prev:`<path d="M76 18 40 55 76 92" fill="none" stroke="currentColor" stroke-width="14"/>`,
   next:`<path d="M44 18 80 55 44 92" fill="none" stroke="currentColor" stroke-width="14"/>`,
   heart:`<use href="#heart" width="113" height="100" x="4" y="5"/>`
  };
- const icon=id=>`<svg aria-hidden="true" viewBox="0 0 120 110" stroke-linecap="round" stroke-linejoin="round">${art[id]}</svg>`;
- function scene(){
-  const drape=`<path d="M250 91Q257 208 299 352Q240 442 263 533Q337 561 392 533Q347 399 337 353Q407 281 483 91Z" fill="url(#den-teal)" stroke="#427a8d" stroke-width="5"/>
-   <path d="M276 105Q274 240 311 342Q263 480 288 540M345 99Q355 196 325 348M445 101Q409 211 342 316" fill="none" stroke="#2c8496" stroke-width="15" stroke-linecap="round" opacity=".45"/>
-   <path d="M279 360 349 340" stroke="#a67058" stroke-width="30" stroke-linecap="round"/><path d="M279 356 349 336" stroke="#ffdb76" stroke-width="22" stroke-linecap="round"/>
-   <use href="#den-star" transform="translate(327 342) rotate(9)"/>`;
-  return `<svg class="den-land" viewBox="0 0 1220 1080" aria-hidden="true">
-   <path d="M0 0H1220V636H0Z" fill="url(#den-stripe)"/>
-   <rect y="574" width="1220" height="60" fill="url(#den-oak)"/>
-   <path d="M0 638H1220V1080H0Z" fill="#945569" opacity=".39"/>
-   <g stroke="#663450" stroke-width="6" opacity=".33"><path d="M0 694H1220M0 780H1220M0 898H1220M0 1050H1220M258 640 0 894M423 640 149 1080M594 640 582 1080M808 640 1060 1080M995 640 1220 875"/></g>
-   <rect y="580" width="1220" height="7" fill="#ffdb9b" opacity=".9"/>
-   <g clip-path="url(#den-window)">
-    <rect x="332" y="73" width="560" height="459" fill="url(#den-night)"/>
-    <circle cx="710" cy="246" r="178" fill="url(#den-halo)" opacity=".41"/>
-    <path d="M713 180A70 70 0 1 0 780 271A66 66 0 0 1 713 180" fill="url(#den-gold)" stroke="#fff0af" stroke-width="5"/>
-    ${Array.from({length:39},(_,i)=>`<use href="#den-speck" transform="translate(${340+i*127%522} ${129+(i*i*11+i*73)%264}) scale(${.31+i%4*.2})"/>`).join('')}
-    <path d="M330 370Q396 290 455 370C521 315 623 371 687 431Q768 344 803 377T902 360V510H330Z" fill="#9c93cf"/>
-    <path d="M330 434Q398 362 466 421Q523 382 617 460Q703 399 735 426Q782 367 909 414V509H330Z" fill="#ffcecb"/>
-   </g>
-   <path d="M611 121V477M337 331H893" stroke="#ffc790" stroke-width="20"/>
-   <path d="M339 491V282C339 50 883 50 883 282V491Z" fill="none" stroke="#99596a" stroke-width="45"/>
-   <path d="M339 479V282C339 50 883 50 883 282V479Z" fill="none" stroke="#ffe8b4" stroke-width="29"/>
-   <rect x="316" y="475" width="590" height="45" rx="19" fill="url(#den-oak)"/>
-   <path d="M246 84H974" stroke="#ffdd8e" stroke-width="22" stroke-linecap="round"/>
-   <circle cx="246" cy="84" r="24" fill="url(#den-gold)"/><circle cx="974" cy="84" r="24" fill="url(#den-gold)"/>
-   ${drape}<g transform="translate(1222) scale(-1 1)">${drape}</g>
-   <g transform="translate(120 358) rotate(-8)">
-    <path d="M-71-52 0-119 71-52" fill="none" stroke="#a65358" stroke-width="5"/><circle cy="-119" r="10" fill="url(#den-gold)"/>
-    <rect x="-87" y="-69" width="174" height="148" rx="26" fill="url(#den-oak)"/>
-    <rect x="-71" y="-56" width="142" height="114" rx="16" fill="#ffefd4"/>
-    <path d="M0-13C-43-63-62 0 0 36C58-3 41-61 0-13" fill="url(#den-coral)"/>
-   </g>
-   <ellipse cx="609" cy="809" rx="543" ry="151" fill="#5f314c57"/>
-   <ellipse cx="609" cy="789" rx="545" ry="149" fill="url(#den-rug)" stroke="#ffedbe" stroke-width="15"/>
-   <ellipse cx="609" cy="790" rx="526" ry="134" fill="url(#den-check)" stroke="#c96370" stroke-width="5" stroke-dasharray="13 10"/>
-   <ellipse cx="609" cy="785" rx="440" ry="100" fill="#fff1d0" stroke="#ffdfb0" stroke-width="12"/>
-   <ellipse cx="609" cy="786" rx="421" ry="88" fill="none" stroke="#ffb796" stroke-width="4" stroke-dasharray="13 10"/>
-   <g fill="url(#den-oak)">
-    <rect x="54" y="576" width="38" height="131" rx="15"/><rect x="230" y="576" width="38" height="131" rx="15"/>
-    <rect x="54" y="568" width="210" height="89" rx="20"/><rect x="33" y="547" width="250" height="47" rx="19"/>
-    <circle cx="154" cy="617" r="15" fill="url(#den-gold)"/>
-    <rect x="957" y="604" width="216" height="63" rx="20" fill="url(#den-blue)"/><rect x="970" y="543" width="219" height="64" rx="21" fill="url(#den-coral)"/>
-    <path d="M989 628H1173M1005 568H1189" stroke="#fff1c4" stroke-width="28" stroke-linecap="round"/>
-   </g>
-  </svg>`
- }
+ const icon=id=>tabs.家具.includes(id)||tabs.衣柜.includes(id)?
+  `<img alt="" draggable="false" src="${tabs.家具.includes(id)?'room':'wear'}-${id}.webp">`:
+  `<svg aria-hidden="true" viewBox="0 0 120 110" stroke-linecap="round" stroke-linejoin="round">${art[id]}</svg>`;
  function open(save,store,back){
   const rig=document.getElementById('rig');
   if(rig.querySelector('.den'))return;
@@ -153,16 +87,17 @@ const Den=(()=>{
   root.className='den';root.setAttribute('aria-label','绒绒小屋');
   const one=selector=>root.querySelector(selector);
   let kind=friends.includes(rooms.last)?rooms.last:friends[0],tab='衣柜',preview=null;
-  let bubble,walk,roam,overlay,lastFocus;
-  const quiet=save.quiet||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let bubble,walk,roam,overlay,lastFocus,puppet;
+  let quiet=Life.calm(save.quiet);
   root.classList.toggle('den-calm',quiet);
   const button=(act,body,cls,aria='')=>`<button type="button" class="den-${cls}" data-den="${act}" ${aria}>${body}</button>`;
   root.innerHTML=defs+`
    <div class="den-stage">
-    ${scene()}
+    <img class="den-land" alt="" draggable="false" src="atelier.webp">
     <div class="den-props"></div>
     ${button('floor','','floor','aria-label="让伙伴在地毯上散步"')}
     ${button('pet','','pet')}
+    ${button('compare','看原样','compare','hidden aria-pressed="false"')}
     <div class="den-say" role="status" hidden></div>
     <div class="den-nav">
      ${button('prev',icon('prev'),'arrow','aria-label="上一位伙伴"')}
@@ -187,6 +122,42 @@ const Den=(()=>{
    bubble=setTimeout(()=>say.hidden=true,3300);
   }
   function wearing(id){return tabs.衣柜.includes(id)?wear(rooms,kind)===id:rooms.placed.includes(id)}
+  const compare=one('.den-compare');
+  function focusItem(id){
+   panel.querySelector('.den-item[data-den="'+id+'"]')?.focus({preventScroll:true})
+  }
+  function dress(outfit,animate){
+   const token=kind+'-'+(outfit||'');
+   if(pet.dataset.look===token)return;
+   puppet?.stop();
+   pet.dataset.look=token;
+   pet.setAttribute('aria-label','摸摸'+name(kind)+(outfit?'，戴着'+catalog[outfit][0]:''));
+   pet.innerHTML='<span class="den-toy">'+Wardrobe.portrait(kind,outfit)+'</span>';
+   puppet=Life.mount(pet.querySelector('.den-toy'),kind,outfit,'den',quiet);
+   if(!animate||quiet||!outfit)return;
+   puppet?.act(outfit);
+   const piece=pet.querySelector('.wear-piece');
+   // A brief two-point glint follows the garment, leaving the face clear.
+   const [tx,ty]=outfit==='hat'?[.24,.04]:outfit==='bow'?[.16,.16]:[.30,.65];
+   for(const right of [false,true]){
+    const flash=document.createElement('span');
+    flash.className='den-glint';
+    flash.style.left=((right?1-tx:tx)*100)+'%';
+    flash.style.top=((right?ty+.08:ty)*100)+'%';
+    piece.parentElement.append(flash);
+    const sparkle=flash.animate?.([
+     {opacity:0,scale:'.2',rotate:'-20deg'},
+     {opacity:1,scale:right?'1':'.76',rotate:'0deg',offset:.4},
+     {opacity:0,scale:'.2',rotate:'25deg'}
+    ],{duration:455,delay:right?235:115});
+    if(sparkle)sparkle.onfinish=()=>flash.remove();else flash.remove()
+   }
+   piece.animate?.([
+    {scale:'.8',translate:'0 -18px',opacity:0},
+    {scale:'1.09',translate:'0 3px',opacity:1,offset:.55},
+    {scale:'1',translate:'0 0',opacity:1}
+   ],{duration:320,easing:'ease-out'});
+  }
   function style(){
    const outfit=tab==='衣柜'&&preview?preview:wear(rooms,kind);
    const shows=id=>rooms.placed.includes(id)||preview===id;
@@ -194,10 +165,12 @@ const Den=(()=>{
    const table=one('.den-props');
    table.innerHTML=tabs.家具.filter(shows).map(id=>button(id,icon(id),id,`aria-label="${catalog[id][0]}"`)).join('');
    root.classList.toggle('den-lit',lamp);
-   pet.classList.toggle('den-ears',['bunny','deer','rooster','fox','dog','kitty'].includes(kind));
-   pet.classList.toggle('den-round',['chick','hippo','spider','seal','bat'].includes(kind));
-   pet.setAttribute('aria-label','摸摸'+name(kind));
-   pet.innerHTML=`<span class="den-toy"><img alt="" draggable="false" src="${kind}.webp">${outfit?`<span class="den-${outfit}">${icon(outfit)}</span>`:''}</span>`;
+   compare.hidden=tab!=='衣柜'||!outfit;
+   compare.setAttribute('aria-pressed','false');
+   compare.textContent='看原样';
+   pet.classList.toggle('den-tall',outfit==='hat');
+   if(outfit==='hat'&&parseInt(pet.style.top)<800)pet.style.top='807px';
+   dress(outfit,true);
   }
   function refresh(){
    one('.den-friend').innerHTML=`<b>${name(kind)}</b><small>换伙伴 ${friends.indexOf(kind)+1}/${friends.length}</small>`;
@@ -226,7 +199,7 @@ const Den=(()=>{
     wearing(preview)?(clothes?'摘下':'收起'):(clothes?'戴上':'摆放');
    const help=clothes?'配饰全队共用，守夜时也会戴着':'摆好后，点一点家具试试';
    panel.innerHTML=`<div class="den-items">${cards}</div>
-    <div class="den-caption">${preview&&!wearing(preview)?'预览中 · 点同一件可取消':help}</div>
+    <div class="den-caption">${preview&&!wearing(preview)?(clothes?'试戴中 · 可换伙伴看效果':'预览中 · 点同一件可取消'):help}</div>
     ${preview?button('apply',action,'apply',short?'disabled':''):`<div class="den-invite">点选${clothes?'配饰试戴':'家具预览'}</div>`}`;
   }
   function apply(){
@@ -239,19 +212,22 @@ const Den=(()=>{
    if(clothes){
     if(active)delete rooms.outfits[kind];else rooms.outfits[kind]=id;
    }else rooms.placed=active?rooms.placed.filter(k=>k!==id):rooms.placed.concat(id);
-   preview=null;commit();refresh();
+   preview=null;commit();refresh();focusItem(id);
    if(!rooms.owned.includes(id)){speak('布扣已在另一页使用，余额已更新。');return}
    sound(active?'supply':'pay');
+   if(!active)puppet?.act(clothes?'win':id);
    speak(active?'先收好，下回再用。':clothes?'我就戴着它去守夜啦！':'小屋又暖和了一点。')
   }
   function move(x,y){
-   pet.style.left=Math.min(927,Math.max(300,x))+'px';
-   pet.style.top=Math.min(842,Math.max(709,y))+'px';
+   const minX=rooms.placed.includes('lamp')?470:300;
+   const maxX=rooms.placed.includes('plant')?750:913;
+   pet.style.left=Math.min(maxX,Math.max(minX,x))+'px';
+   pet.style.top=Math.min(842,Math.max(pet.classList.contains('den-tall')?800:753,y))+'px';
    if(quiet)return;
    clearTimeout(walk);pet.classList.add('den-hop');walk=setTimeout(()=>pet.classList.remove('den-hop'),700);
   }
   function wander(){
-   if(!overlay&&!document.hidden&&!preview&&say.hidden&&!pet.matches(':focus-visible'))
+   if(!overlay&&!document.hidden&&compare.hidden&&!preview&&say.hidden&&!pet.matches(':focus-visible'))
     move(350+Math.random()*520,750+Math.random()*85);
   }
   function petFriend(){
@@ -260,9 +236,7 @@ const Den=(()=>{
     rooms.stories.push(kind);commit();tab='故事';preview=null;refresh();
    }
    speak(tales[kind][2]);sound(unlocked?'pay':'supply');
-   if(!quiet)pet.querySelector('.den-toy').animate?.([
-    {transform:'translateY(0)'},{transform:'translateY(-47px) rotate(-7deg)'},{transform:'translateY(0)'}
-   ],{duration:520,easing:'ease-out'})
+   puppet?.act('touch')
   }
   function hide(){
    overlay=null;popup.hidden=true;popup.innerHTML='';
@@ -278,7 +252,7 @@ const Den=(()=>{
     <p>剩余布扣 <b>${balance()}</b></p></div>`:
     `<div class="den-grid">${roster.map(k=>{
      const joined=friends.includes(k);
-     const art=joined?`<img draggable="false" alt="" src="${k}.webp">`:'<svg width="88" height="88"><use href="#lock"/></svg>';
+     const art=joined?Wardrobe.badge(k,wear(rooms,k)):'<svg width="88" height="88"><use href="#lock"/></svg>';
      const title=joined?name(k):'第 '+(NightBook.unlock[k]+1)+' 关';
      return button('pick-'+k,art+title+(rooms.stories.includes(k)?'<i>'+icon('heart')+'</i>':''),'pick',
       joined?`aria-pressed="${k===kind}"`:'disabled')
@@ -290,23 +264,35 @@ const Den=(()=>{
   }
   function select(k){
    if(!friends.includes(k))return;
-   kind=k;preview=null;clearTimeout(bubble);say.hidden=true;
+   kind=k;if(tab!=='衣柜')preview=null;clearTimeout(bubble);say.hidden=true;
    pet.style.left='611px';pet.style.top='807px';refresh();commit();
   }
+  function preference(){
+   if(quiet===Life.calm(save.quiet))return;
+   quiet=Life.calm(save.quiet);
+   root.classList.toggle('den-calm',quiet);
+   pet.dataset.look='';style();
+   clearInterval(roam);
+   if(!quiet)roam=setInterval(wander,8400)
+  }
+  Life.reduce.addEventListener('change',preference);
   root.addEventListener('inventory',()=>{
+   preference();
    stars=watch.stars.reduce((a,b)=>a+b,0);bonus=watch.extras.length*3;
    friends.splice(0,friends.length,...NightBook.pool(watch.open-1));
    if(overlay)hide();refresh()
   });
   function close(){
+   puppet?.stop();
    clearTimeout(bubble);clearTimeout(walk);clearInterval(roam);
+   Life.reduce.removeEventListener('change',preference);
    document.removeEventListener('keydown',keyboard,true);
    root.remove();back()
   }
   function keyboard(e){
    if(e.key==='Escape'){
     e.stopPropagation();e.preventDefault();
-    if(overlay)hide();else if(preview){preview=null;refresh()}else close()
+    if(overlay)hide();else if(preview){const id=preview;preview=null;refresh();focusItem(id)}else close()
    }else if(overlay&&e.key==='Tab'){
     const items=[...popup.querySelectorAll('button:enabled')];
     const index=items.indexOf(document.activeElement),n=items.length;
@@ -323,25 +309,39 @@ const Den=(()=>{
    if(action==='back'){close();return}
    if(action==='pet'){petFriend();return}
    if(action==='apply'){apply();return}
+   if(action==='compare'){
+    const plain=compare.getAttribute('aria-pressed')!=='true';
+    compare.setAttribute('aria-pressed',plain);
+    compare.textContent=plain?'看穿搭':'看原样';
+    dress(plain?null:preview||wear(rooms,kind),false);
+    return
+   }
    sound('supply');
    if(action==='floor'){
     const rect=rig.getBoundingClientRect(),rotate=rig.classList.contains('rotate');
     const a=(e.clientX-rect.left)/rect.width,b=(e.clientY-rect.top)/rect.height;
+    puppet?.act((rotate?b:a)<.31?'left':'right');
     if(!e.detail)move(420+Math.random()*390,790);
     else move((rotate?b:a)*1920,(rotate?1-a:b)*1080);
    }else if(action==='friends'||action==='purse')show(action);
    else if(action==='hide')hide();
    else if(action.startsWith('pick-')){hide();select(action.slice(5))}
    else if(action==='next'||action==='prev')select(friends[(friends.indexOf(kind)+(action==='next'?1:-1)+friends.length)%friends.length]);
-   else if(Object.hasOwn(tabs,action)){tab=action;preview=null;refresh()}
+   else if(Object.hasOwn(tabs,action)){tab=action;preview=null;say.hidden=true;refresh()}
    else if(b.parentElement===one('.den-props')){
     if(!rooms.placed.includes(action)){speak('还在预览，兑换后就能一起玩啦。');return}
-    move({lamp:340,plant:902,mobile:838}[action],753);
+    move({lamp:492,plant:738,mobile:739}[action],753);
+    puppet?.act(action);
     speak({lamp:'把月亮调暗一点，好做梦。',plant:'嘘，花苞里睡着一只小蜜蜂。',mobile:'风一吹，星星就叮叮当当。'}[action]);
     sound(action==='mobile'?'pay':'build');
     if(!quiet)b.animate?.([{rotate:'0deg'},{rotate:'-9deg'},{rotate:'9deg'},{rotate:'0deg'}],{duration:725})
    }else if(tabs[tab].includes(action)){
-    preview=preview===action?null:action;refresh();one('[data-den="'+action+'"]').focus({preventScroll:true})
+    preview=preview===action?null:action;
+    if(preview||tab==='衣柜'){
+     clearTimeout(bubble);say.hidden=true;
+     pet.style.left='611px';pet.style.top='807px'
+    }
+    refresh();focusItem(action)
    }
   });
   refresh();

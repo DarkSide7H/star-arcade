@@ -35,13 +35,13 @@
 .choice {height:162px;gap:0;border-radius:42px}
 .choice b {font-size:30px}
 .choice>span {gap:6px}
-.choice>img {width:145px;height:147px;filter:drop-shadow(0 6px 4px #68365838)}
+.choice>.wear-badge {width:145px;height:145px;filter:drop-shadow(0 6px 4px #68365838)}
 .choice i {width:49px;height:49px;font-size:29px}
 .tailor {font-size:27px;margin:20px auto 12px;line-height:1.28;max-width:1510px;min-height:37px}
 .chosen {gap:16px;margin:0 0 15px}
-.chosen button,.chosen span {width:287px;height:74px;font-size:26px;background:#fff9ef;border:3px dashed #dda188;border-radius:38px;line-height:70px;text-align:center}
-.chosen img {width:72px;height:72px;padding-right:3px}
-.chosen span {color:#a07e74}
+.chosen button,.chosen>span {width:287px;height:74px;font-size:26px;background:#fff9ef;border:3px dashed #dda188;border-radius:38px;line-height:70px;text-align:center}
+.chosen .wear-badge {width:70px;height:70px;margin-right:4px}
+.chosen>span {color:#a07e74}
 .squadbar {gap:15px}
 .squadbar .shell {height:83px;width:145px;font-size:29px}
 .squadbar [data-action=embark] {width:248px;height:91px;font-size:35px}
@@ -59,7 +59,7 @@
 .prize {font-size:28px!important;color:#98506e}
 .full .card .text {width:131px;margin-right:12px}
 .full .card b {font-size:25px}
-.full .card img {width:118px;left:1px}
+.full .card .wear-slot {width:118px;height:118px;left:1px}
 .hamster,.dog,.fox,.otter {--top:#ffe8b2;--low:#ffbb8a;--thread:#b06948}
 .penguin,.seal,.bat,.sloth {--top:#dff4ff;--low:#afa9f4;--thread:#7960af}
 .spider,.hippo,.balloon,.split {--top:#f7e1ff;--low:#d0abeb;--thread:#91549d}

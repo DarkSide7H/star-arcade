@@ -62,7 +62,7 @@
    const s=read();if(!s)return;
    const mute=save.mute;
    reconcile(s);prior=clone(save);UI.syncSlots();
-   rig.classList.toggle('quiet',save.quiet);
+   rig.classList.toggle('quiet',Life.calm(save.quiet));
    const den=rig.querySelector('.den');
    if(mute!==save.mute)Sound.music(!!(running()||den),save.mute);
    if(den)den.dispatchEvent(new Event('inventory'));
@@ -70,10 +70,14 @@
  });
  let g=null,speed=1,kind=null,focus=null,cursor=null,drag=null,paused=false,ending=0,last=0,acc=0;
  let tying=false;
- let blockedClick=0,rainAfter=0,lastPick=null,playing=false;
+ let cardTap=null,rainAfter=0,lastPick=null,playing=false;
  function running(){return g&&g.active&&!paused}
- function cancel(){tying=false;kind=cursor=focus=drag=lastPick=null}
+ function cancel(){tying=false;kind=cursor=focus=drag=cardTap=lastPick=null}
  function sync(){if(g)UI.update(g,kind,focus,speed,tying)}
+ function interruptDrag(){
+  cursor=null;
+  if(drag){cancel();sync()}
+ }
  function feedback(msg){
   if(!msg)return;
   if(kind||focus)cancel();
@@ -117,13 +121,13 @@
   g=new FW.Run(mode,stage,signal,seed??(['random','endless'].includes(mode)?Math.floor(Math.random()*4294967296):0),crew);
   g.wear=Object.fromEntries(Object.keys(FW.kit).map(k=>[k,Den.wear(save.watch.rooms,k)]));
   if(g.squad&&mode!=='story'){save.crew=g.options.slice();store()}
-  Stage.reset(g);UI.game();sync();Stage.draw(g,0,null,null,null,save.quiet);
+  Stage.reset(g);UI.game();sync();Stage.draw(g,0,null,null,null,Life.calm(save.quiet));
   Sound.music(true,save.mute);Sound.play('select');
   if(!canSave)UI.note('本机存档不可写，本局可继续游玩，原存档会保留',5)
  }
  function pause(){
   if(!running())return;
-  paused=true;tying=false;drag=cursor=null;Sound.music(false,save.mute);UI.pause(g)
+  interruptDrag();paused=true;tying=false;Sound.music(false,save.mute);UI.pause(g)
  }
  function resume(){
   if(!paused)return;
@@ -190,15 +194,25 @@
    {x:1920*(e.clientX-r.left)/r.width,y:1080*(e.clientY-r.top)/r.height};
   return {x:Math.round(p.x),y:Math.round(p.y)}
  }
- // Rank visible faces ahead of decorative ears. A repeat tap on a shared
+ // Coordinates are fractions of the sprite width, up from the feet.
+ function silhouette(k,dx,dy){
+  const side=Math.abs(dx);
+  if(k==='bunny'&&dy>.53&&dy<.89&&Math.abs(side-.147)<.107)return true;
+  if(k==='bear'&&Math.hypot(side-.22,dy-.75)<.115)return true;
+  if(k==='kitty'&&(Math.hypot((side-.21)/.105,(dy-.72)/.14)<1||
+      Math.hypot((dx+.43)/.095,(dy-.27)/.18)<1))return true;
+  const outfit=g.wear?.[k];
+  return !!outfit&&Wardrobe.hit(k,outfit,dx,dy)
+ }
+ // Rank visible faces ahead of ears, tails and clothing. A repeat tap on a shared
  // silhouette selects the next candidate, even in a vertical stack.
  function target(p){
   const hits=[];
   for(const u of tying?g.units:g.units.concat(g.foes)){
    const w=Stage.sizes[u.kind],dx=(p.x-u.x)/w,dy=(u.y-p.y)/w;
    const core=Math.hypot(dx/.39,(dy-.32)/.46);
-   const ears=u.kind==='bunny'&&dy>.53&&dy<.89&&Math.abs(Math.abs(dx)-.147)<.107;
-   if(core<=1||ears)hits.push({u,score:core+(dy>.65?.32:0)})
+   if(core<=1)hits.push({u,score:core+(dy>.65?.32:0)});
+   else if(silhouette(u.kind,dx,dy))hits.push({u,score:core+1})
   }
   hits.sort((a,b)=>a.score-b.score||b.u.y-a.u.y);
   if(!hits.length)return null;
@@ -257,6 +271,7 @@
  }
  function down(e){
   if(!running()||drag||!e.isPrimary||e.button!==0)return;
+  cardTap=null;
   const b=e.target.closest('button[data-kind]');
   if(!b&&e.target!==canvas||b?.disabled)return;
   const el=b||canvas;
@@ -267,21 +282,29 @@
  function up(e){
   if(!drag||drag.id!==e.pointerId)return;
   const d=drag;drag=cursor=null;
-  if(!running()||d.k&&!d.moved)return;
+  if(!running())return;
+  if(d.k&&!d.moved){cardTap=d;return}
   const p=spot(e);
-  if(d.k)blockedClick=performance.now()+330;
   if(p.x<0||p.x>1920||p.y<140||p.y>865){cancel();return}
   place(p,d.k)
  }
+ // Pointer capture can synthesize a click after a drag, even after Escape.
+ // Only an unmoved primary tap can activate its card. Keyboard clicks have detail 0.
  rig.addEventListener('click',e=>{
-  if(performance.now()<blockedClick&&e.target.closest('[data-kind]')){blockedClick=0;e.preventDefault();e.stopImmediatePropagation()}
+  const k=e.target.closest('button[data-kind]')?.dataset.kind;
+  if(!k||!e.detail)return;
+  const tap=cardTap;cardTap=null;
+  if(tap?.k===k&&(!(e.pointerId>0)||tap.id===e.pointerId))return;
+  e.preventDefault();e.stopImmediatePropagation()
  },true);
  rig.addEventListener('pointerdown',down);
  rig.addEventListener('pointermove',move);
  rig.addEventListener('pointerup',up);
- rig.addEventListener('pointercancel',e=>{if(drag&&drag.id===e.pointerId)cancel()});
- rig.addEventListener('lostpointercapture',e=>{if(drag&&drag.id===e.pointerId)cancel()});
- addEventListener('resize',()=>{cursor=drag=null});
+ function lost(e){if(drag?.id===e.pointerId)interruptDrag()}
+ rig.addEventListener('pointercancel',lost);
+ rig.addEventListener('lostpointercapture',lost);
+ addEventListener('resize',interruptDrag);
+ window.visualViewport?.addEventListener('resize',interruptDrag);
  addEventListener('blur',pause);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Sound.music(false,save.mute)}else if(rig.querySelector('.den'))Sound.music(true,save.mute)});
  addEventListener('pagehide',()=>Sound.music(false,save.mute));
@@ -289,12 +312,15 @@
   if(e.repeat||e.metaKey||e.altKey||e.ctrlKey)return;
   if(e.key==='Escape'){
    if(document.querySelector('#modal[data-panel=squad]'))document.querySelector('.close').click();
-   else if(paused)resume();else if(tying)retie();else if(kind||focus)cancel();else if(running())pause();
+   else if(paused)resume();else if(drag)interruptDrag();else if(tying)retie();else if(kind||focus)cancel();else if(running())pause();
    else document.querySelector('#modal:not([hidden]) .close:not([hidden])')?.click();
    return
   }
   if(!running())return;
-  if(e.key===' '){e.preventDefault();launch();return}
+  if(e.key===' '){
+   if(e.target.closest?.('#battle button[data-action]'))return;
+   e.preventDefault();launch();return
+  }
   if(e.key.toLowerCase()==='e'&&g.hasPulse){e.preventDefault();pulse();return}
   if(e.key.toLowerCase()==='r'&&g.squad&&g.hasPulse){e.preventDefault();reel();return}
   if(e.key.toLowerCase()==='p')pause();
@@ -317,7 +343,7 @@
   }else acc=0;
   if(focus&&!g.units.includes(focus)&&!g.foes.includes(focus)){focus=null;tying=false}
   if(tying&&focus?.fray>0)tying=false;
-  sync();Stage.draw(g,dt*(g.phase==='live'?Math.sqrt(speed):1),kind,cursor,focus,save.quiet,tying);
+  sync();Stage.draw(g,dt*(g.phase==='live'?Math.sqrt(speed):1),kind,cursor,focus,Life.calm(save.quiet),tying);
   if(ending>0&&(ending-=dt)<=0){
    playing=false;Sound.music(false,save.mute);UI.result(g,g.mode,g.stage)
   }

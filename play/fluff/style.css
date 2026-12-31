@@ -44,7 +44,7 @@ footer {bottom:41px;left:50%;transform:translateX(-50%);gap:26px;height:157px}
 .bear {--top:#ffe8a7;--low:#ffcd76;--thread:#cd8636af}
 .kitty {--top:#baf4dd;--low:#8ee1d0;--thread:#409f939f}
 .chick {--top:#cce8ff;--low:#a7cefa;--thread:#618bceaf}
-.card img {width:164px;height:164px;object-fit:contain;position:absolute;bottom:8px;left:-3px;filter:drop-shadow(0 5px 1px #71324840) drop-shadow(0 8px 6px #7847622a)}
+.card .wear-slot {width:164px;height:164px;object-fit:contain;position:absolute;bottom:8px;left:-3px;filter:drop-shadow(0 5px 1px #71324840) drop-shadow(0 8px 6px #7847622a)}
 .card .shadow {position:absolute;bottom:16px;left:22px;background:radial-gradient(ellipse,#77395257 18%,#77395222 51%,transparent 70%);width:126px;height:29px}
 .text {width:126px;margin-right:24px;flex-direction:column;gap:12px;padding-top:3px}
 .text b,.skill b {white-space:nowrap;font-size:32px;letter-spacing:1px;-webkit-text-stroke:.2px;text-shadow:0 2px 1px #fff9}
@@ -90,7 +90,7 @@ header button,footer button {pointer-events:auto}
 .card {touch-action:none}
 .card[aria-pressed=false] .pick {display:none}
 .card.low .cost {color:#b32c4a;background:#ffe1dd}
-.card.low img {opacity:.73}
+.card.low .wear-slot {opacity:.73}
 .hearts .lost {opacity:.3;filter:grayscale(1)}
 .stash.long {font-size:42px}
 .skill[aria-disabled=true] {filter:saturate(.52)}
@@ -104,7 +104,7 @@ header button,footer button {pointer-events:auto}
 .mini-wave {display:flex;flex-direction:column;align-items:center;gap:9px;min-width:104px;font-size:29px;font-weight:900;padding:0 17px 0 3px;border-right:3px dashed #cb9476a6}
 .mini-wave::after {content:'';width:94px;height:12px;border:3px solid #68455e;border-radius:10px;background:linear-gradient(90deg,#62dacb var(--advance),#68455e var(--advance))}
 #details div {min-width:316px}
-#details img {width:88px;height:88px;margin-block:-14px}
+#details .wear-slot {width:88px;height:88px;margin-block:-14px}
 #details p {font-size:26px;margin-top:7px;font-weight:700}
 .scrap {background:#ffd28e;color:#713548;border-radius:35px;padding:20px 23px;gap:8px}
 .scrap svg {height:34px;width:34px}
@@ -246,7 +246,7 @@ article p {font-size:30px;line-height:1.36}
 .choice {border-radius:50px;height:206px;gap:2px}
 .choice[aria-pressed=false] {--top:#f9f1de;--low:#eaddce;--thread:#c3967f97}
 .choice[aria-pressed=true] {outline:5px solid #975584;outline-offset:-2px}
-.choice>img {width:178px;height:178px;margin-left:-9px;filter:drop-shadow(0 6px 5px #68365848)}
+.choice>.wear-badge {width:178px;height:178px;margin-left:-9px;filter:drop-shadow(0 6px 5px #68365848)}
 .choice>span {display:flex;flex-direction:column;align-items:center;gap:14px}
 .choice b {font-size:33px}
 .choice small {font-size:26px;line-height:1.13}
@@ -262,7 +262,7 @@ article p {font-size:30px;line-height:1.36}
 .squadbar button:disabled {filter:saturate(.23);opacity:.61}
 .full footer {gap:18px}
 .full .card {width:254px}
-.full .card img {width:126px;height:145px;left:0;bottom:7px}
+.full .card .wear-slot {width:126px;height:126px;left:0;bottom:13px}
 .full .shadow {left:12px;width:106px}
 .full .card .text {width:115px;margin-right:19px}
 .full .card b {font-size:27px;letter-spacing:0}
@@ -271,12 +271,12 @@ article p {font-size:30px;line-height:1.36}
 #details .retie {height:75px;padding:0 23px;background:#76dbc6;border-radius:36px}
 #details .retie:disabled {opacity:.58}
 .full #details {gap:10px;font-size:29px}
-.full #details img {width:76px;height:76px}
+.full #details .wear-slot {width:76px;height:76px}
 .full #details div {min-width:298px}
 .full #details p {font-size:25px}
 .full #details .scrap {padding:20px 15px}
 .record,.outcome .record {text-align:center;max-width:none;font-size:27px;margin:15px auto;line-height:1.25;color:#864266}
-.full #details.threading img {display:none}
+.full #details.threading .wear-slot {display:none}
 .full #details.threading {gap:9px;padding-inline:24px}
 .full #details.threading p {font-size:24px}
 .full #details.threading .mini-wave {min-width:94px;padding-right:11px}

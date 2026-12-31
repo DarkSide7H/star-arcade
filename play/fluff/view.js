@@ -11,10 +11,20 @@ const Stage=(()=>{
  const blocks=[],beds=[art('bed')],special=makeEffects(c,sizes);
  const scene=g=>g.mode==='story'?g.chapter?4+g.chapter:Math.min(4,g.stage):
    ({sewing:5,mini:1,survival:2,puzzle:2,endless:4,reverse:3,rescue:1,random:0})[g.mode];
- const sprite=k=>sprites[k]??=[art(k+'-poses'),art(k)];
+ let wear={};
+ function sprite(k){
+  const model=Wardrobe.base(k,wear[k]);
+  return sprites[k]??=[art(model+'-poses'),art(model)]
+ }
  let t=0,fx=[],quiet=false,flash=0;
  function reset(g){
-  t=0;fx=[];flash=0;special.reset();
+  t=0;fx=[];flash=0;special.reset();Life.clear();
+  const next=g.wear||{};
+  for(const k of Object.keys(sprites)){
+   if(Wardrobe.base(k,wear[k])!==Wardrobe.base(k,next[k])){delete sprites[k];delete atlas[k]}
+  }
+  wear=next;
+  for(const item of new Set(Object.values(wear)))if(item)Wardrobe.ready(item);
   if(g.blocks.length&&!blocks.length)blocks.push(art('block1'),art('block2'));
   const i=scene(g);beds[i]??=art(gallery[i]);
   for(let j=1;j<beds.length;j++)if(j!==i)delete beds[j];
@@ -139,6 +149,7 @@ const Stage=(()=>{
  }
  function event(name,o,source){
   special.event(name,o,source);
+  if(!quiet)Life.react(name,o,source);
   const {kind,x,y}=o;
   switch(name){
    case 'needle':add('stitch',x,y-74,.27,{tx:source.x,ty:source.y-68,col:'#ffe2ac'});break;
@@ -175,8 +186,11 @@ const Stage=(()=>{
     add('ring',x,y,.52,{r:204,col:mint});break;
    case 'pull':add('rush',x,y,.64,{top:o.flank==='上'});break;
    case 'gale':add('ring',x,y,.64,{r:233,col:'#ff97b9'});break;
-   case 'build':case 'refund':
-    add('ring',x,y,.429,{r:115,col:mint});burst(x,y-21,11,mint);break;
+   case 'build':case 'refund':{
+    const trim=name==='build'&&wear[kind];
+    const col=trim==='bow'?'#ff85ad':trim==='hat'?'#ffdc77':trim==='scarf'?'#80dcff':mint;
+    add('ring',x,y,.429,{r:115,col});burst(x,y-21,11,col);break
+   }
    case 'hit':{
     const ally=!!FW.kit[kind];
     add('impact',x+(ally?38:-38),y-67,.188,{ally});burst(x,y-70,3,ally?pink:gold);break
@@ -203,13 +217,16 @@ const Stage=(()=>{
    case 'won':for(let i=0;i<6;i++)burst(270+i*264,330+(i%2)*278,14,i%2?pink:gold);break
   }
  }
- function paint(x,y,kind,frame,s){
+ function paint(x,y,kind,frame,s,swing=null){
   const [sheet,icon]=sprite(kind);
+  const left=x-s*(kind==='kitty'?.585:.5);
+  const top=y-s*(sheet.naturalWidth?.908:.92);
   if(sheet.naturalWidth){
    const pad=12*s/256;
-   c.drawImage(frames(kind,sheet),frame%4*280,(frame>>2)*280,280,280,x-s/2-pad,y-s*.908-pad,s+2*pad,s+2*pad)
-  }
-  else if(icon.naturalWidth)c.drawImage(icon,x-s/2,y-s*.92,s,s)
+   c.drawImage(frames(kind,sheet),frame%4*280,(frame>>2)*280,280,280,left-pad,top-pad,s+2*pad,s+2*pad)
+  }else if(icon.naturalWidth)c.drawImage(icon,left,top,s,s);
+  else return;
+  if(wear[kind])Wardrobe.paint(c,kind,wear[kind],left,top,s,sheet.naturalWidth?frame:-1,swing)
  }
  function effects(){
   fx=fx.filter(q=>t-q.born<q.duration);
@@ -491,42 +508,11 @@ const Stage=(()=>{
   }
   c.restore()
  }
- function costume(wear,x,y,w){
-  if(!wear)return;
-  c.save();c.translate(x,y);c.scale(w/215,w/215);c.lineJoin='round';
-  if(wear==='hat'){
-   c.translate(14,-152);c.rotate(.19);
-   stroke([[-29,0],[0,-44],[29,0]],'#414997',17);
-   c.fillStyle='#739de0';c.fill();
-   ellipse(0,-49,13,13,'#ffe7a3',4,white);ellipse(0,0,38,8,white,3,'#94599e')
-  }else if(wear==='bow'){
-   c.translate(-40,-131);c.rotate(-.35);
-   for(const d of [-1,1]){
-    c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(d*40,-42,d*34,0);c.quadraticCurveTo(d*40,34,0,0);
-    c.fillStyle='#fc7598';c.strokeStyle='#fff2cb';c.lineWidth=4;c.fill();c.stroke()
-   }
-   ellipse(0,0,10,10,'#ffac88',3,'#8e4159')
-  }else{
-   stroke([[-32,-47],[0,-39],[36,-51],[47,-23]],'#196568',22);
-   stroke([[-32,-49],[0,-41],[36,-53],[47,-25]],'#4ccbb6',15);star(31,-50,9)
-  }
-  c.restore()
- }
  function actor(u,g,focus){
   const {kind,x,slow}=u,y=u.y+(quiet?0:u.waveOffset||0),ally=!!FW.kit[kind],w=sizes[kind]*(u.small?.64:1);
-  const speed=kind==='wing'?13:kind==='boss'?4.2:7;
-  const local=t+(u.base??u.y)*.021+(ally?x*.011:0);
-  const feet=abs(sin(local*speed*.5));
-  const attack=u.fire||0,rest=u.hurt||0;
-  const idle=local%4.77;
   const ready=ally&&u.timer>0&&u.timer<.15&&kind!=='chick'&&g.phase==='live'&&
    g.foes.some(f=>Math.hypot(f.x-x,f.y-y)<=u.r);
-  const frame=quiet?0:u.captive||u.net?9:rest>.5?8:u.cutting>0||u.wind>0?5+Math.floor(local*5)%3:u.grabbed&&u.loot&&local%1.7<.35?6:attack>.04?min(7,5+Math.floor((1-attack)*3)):ready?4:slow>0?9:
-   ally?idle<.14?3:idle<.59?2:idle<2.22?1:0:Math.floor(local*7)%3;
-  const lift=quiet?0:!ally&&!slow&&!attack?(kind==='wing'?38:11)*feet:
-   attack*(kind==='bear'?8:17)+max(0,4*sin(local*4));
-  const kick=!ally?-16:kind==='bear'?21:kind==='bunny'?-12:0;
-  const step=quiet?0:rest*(ally?-12:16)+kick*attack;
+  const m=quiet?null:Life.field(u,g,t,ready,focus);
   const width=kind==='boss'?116:w*.334;
   if(ready&&!quiet)glow(honey,x+42,y-69,64);
   if(kind==='chick'&&u.timer<1.1)glow(honey,x,y-78,w*.73);
@@ -542,8 +528,11 @@ const Stage=(()=>{
   const dy=u.air?40:0;
   if(u.hidden||u.captive)c.globalAlpha=.6;
   if(u.hidden){ellipse(x,y,w*.4,20,'#705591a8');c.beginPath();c.rect(x-w,y-w*.41,w*2,w*.54);c.clip()}
-  paint(x+step,y-lift-dy,kind,frame,w);
-  if(ally)costume(g.wear?.[kind],x+step,y-lift,w);
+  if(m){
+   c.translate(x,y-dy);Life.transform(c,m,w);
+   if(m.legacy>=0)paint(0,0,kind,m.legacy,w,m.swing);
+   else Life.paint(c,m.rig,m,-w*(kind==='kitty'?.585:.5),-w*.908,w,true)
+  }else paint(x,y-dy,kind,0,w);
   c.restore();
   if(u.net||u.captive){
    for(let i=-1;i<=1;i++)stroke([[x-w*.26,y-w*(.24+i*.07)],[x+w*.28,y-w*(.35+i*.07)]],'#fff5cff0',6);
@@ -559,7 +548,7 @@ const Stage=(()=>{
    stroke([[xx-15,yy-12],[xx,yy],[xx+15,yy-12]],'#ffca76',10)
   }
   if(u.armored){
-   const a=x+step-w*.252,b=y-lift-w*.48;
+   const a=x+w*((m?.step||0)-.252),b=y-w*((m?.rise||0)+.48);
    button(a,b,20,-.24)
   }
   if(u.loot>0)star(x+w*.32,y-w*.56,18,.14,gold);
@@ -581,11 +570,11 @@ const Stage=(()=>{
    if(kind==='chick'&&!tying)bar(x,y+16,78,1-u.timer/12,gold);
    if(hp>=u.maxHp&&!u.major)continue;
    const len=u.major?185:97;
-   let b=y-w*(kind==='bunny'?.93:.82)-(u.cutting>0?77:12);
+   let b=y-w*(wear[kind]==='hat'?1.09:kind==='bunny'?.93:.82)-(u.cutting>0?77:12);
    // Stack meters above nearby faces, leaving the combat silhouettes readable.
    for(const v of actors){
     if(v===u||abs(x-v.x)>(len+sizes[v.kind]*.46)*.5)continue;
-    const top=v.y-sizes[v.kind]*.76;
+    const top=v.y-sizes[v.kind]*(wear[v.kind]==='hat'?1.05:.76);
     if(b>top&&b<v.y-15)b=top-14
    }
    for(let i=0;i<6&&taken.some(a=>abs(a[0]-x)<(len+a[2])*.5+6&&abs(a[1]-b)<22);i++)b-=23;

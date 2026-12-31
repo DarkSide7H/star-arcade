@@ -3,31 +3,29 @@
 .den button:focus-visible{outline:6px solid #844bac;outline-offset:3px}
 .den .den-stage{position:absolute;inset:0 auto 0 0;width:1220px;background:linear-gradient(#bc7088,#ffcea8 55%,#efa17c 60%,#a15b72 94%,#774260);box-shadow:0 0 0 11px #dfa49e,0 0 0 15px #693958,0 0 42px #24143a82}
 .den-land{width:100%;height:100%;pointer-events:none}
-.den-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--felt),radial-gradient(ellipse at 50% 45%,transparent 50%,#57193a36 100%);box-shadow:inset -5px 6px 30px #63244261}
+.den-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,#57193a36 100%);box-shadow:inset -5px 6px 30px #63244261}
 .den-props button{position:absolute;z-index:1;filter:drop-shadow(0 6px 2px #68303d56)}
-.den-props svg{width:100%}
+.den-props img{display:block;width:100%}
 .den-props .den-lamp{left:58px;top:400px;width:188px}
 .den-lit .den-lamp::before{content:"";position:absolute;inset:-119px;z-index:-1;border-radius:50%;background:radial-gradient(#fffbd4c7 2%,#ffe87173 25%,#ffcd4000 70%);pointer-events:none}
 .den-props .den-plant{left:968px;top:372px;width:211px}
 .den-props .den-mobile{left:986px;top:160px;width:178px;transform-origin:50% 0}
-.den-props .den-mobile::before{content:"";position:absolute;height:176px;top:-150px;border-left:4px solid #984b58}
+.den-props .den-mobile::before{content:"";position:absolute;left:50%;margin-left:-2px;height:173px;top:-160px;border-left:4px solid #984b58}
 .den .den-floor{position:absolute;left:215px;width:775px;top:640px;height:265px;border-radius:50%;z-index:1}
-.den .den-pet{position:absolute;left:611px;top:807px;width:391px;height:391px;transform:translate(-50%,-100%);z-index:2;transition:left .72s ease,top .72s ease;translate:none}
-.den-pet::before{content:"";position:absolute;bottom:-24px;width:390px;height:92px;background:radial-gradient(ellipse,#73314c70 5%,#9e413f00 70%)}
-.den-toy{position:absolute;inset:0;filter:drop-shadow(0 9px 3px #66365c5c) drop-shadow(0 -4px 2px #fff3bca3)}
-.den-toy img{width:100%;height:100%;object-fit:contain}
-.den-toy span{position:absolute;filter:drop-shadow(0 6px 3px #6d244a66)}
-.den-toy svg{width:100%}
-.den-bow{width:36%;left:57%;top:3%;rotate:14deg}
-.den-hat{width:65%;top:-26%;left:20%;rotate:-10deg}
-.den-scarf{width:71%;top:44%;left:16%;rotate:-4deg}
-.den-ears .den-bow{top:12%;left:58%}
-.den-ears .den-hat{top:-20%}
-.den-ears .den-scarf{top:51%;width:60%;left:21%}
-.den-round .den-hat{top:-19%}
-.den-round .den-scarf{top:45%;width:63%;left:20%}
-.den-say{position:absolute;left:50%;transform:translateX(-50%);top:188px;border-radius:51px;border:7px solid #fffdf2;background:#fff6d6;padding:24px 37px;box-shadow:0 7px #d2977d,0 18px 24px #40204838;white-space:nowrap;z-index:3;font-size:33px}
-.den-say::after{content:"";position:absolute;left:50%;bottom:-20px;transform:rotate(45deg);background:#fff6d6;width:32px;height:32px;border:solid #fffdf2;border-width:0 6px 6px 0}
+.den .den-pet{position:absolute;left:611px;top:807px;width:450px;height:555px;transform:translate(-50%,-100%);z-index:2;transition:left .72s ease,top .72s ease;translate:none}
+.den-pet::before{content:"";position:absolute;bottom:-40px;pointer-events:none;width:122%;height:112px;background:radial-gradient(ellipse,#54234f72 6%,#73333540 40%,#9e413f00 70%)}
+.den-toy{pointer-events:none;width:615px;height:615px;position:absolute;bottom:-27px;left:50%;margin-left:-307.5px;transform-origin:50% 92%;filter:drop-shadow(0 9px 5px #56305761) drop-shadow(0 -3px 3px #fff3bc94)}
+.den-tall .den-toy{width:520px;height:520px;margin-left:-260px;bottom:-23px}
+.wear-base,.wear-piece{position:absolute;pointer-events:none;display:block;max-width:none}
+.wear-base{inset:0;width:100%;height:100%}
+.wear-piece{height:auto;filter:drop-shadow(0 6px 5px #46122f80)}
+.wear-badge{position:relative;display:block;width:100%;aspect-ratio:1;flex:none}
+.wear-badge.hat{transform:scale(.84);transform-origin:50% 90%}
+.wear-badge .wear-piece{filter:drop-shadow(0 2px 1px #46122f91)}
+.den .den-compare{position:absolute;z-index:3;right:44px;top:38px;color:#60415f;min-width:206px;height:95px;border:6px solid #fff9ef;border-radius:52px;background:var(--felt),linear-gradient(#fff6cc,#ffcc9a);box-shadow:0 7px #b8656b,0 12px 12px #56204352;font-size:35px}
+.den-compare[aria-pressed=true]{background:var(--felt),linear-gradient(#fff9d1,#8ce6dc)}
+.den-say{position:absolute;left:50%;transform:translateX(-50%);bottom:3px;padding:11px 35px 13px;line-height:1.25;background:#553051f2;color:#fff3ce;box-shadow:0 3px 8px #4732574a;white-space:nowrap;border-radius:44px;border:3px solid #ffcaa8;pointer-events:none;z-index:3;font-size:30px}
+.den-say:not([hidden])~.den-tip{visibility:hidden}
 .den-back,.den-purse,.den-arrow,.den-friend,.den-apply,.den-close{position:relative;gap:11px;height:102px;border:7px solid ivory;border-radius:58px;color:#624359;background:var(--felt),linear-gradient(#fffbe7,#ffddaa);box-shadow:0 7px 0 #d7937e,0 11px #733950,0 16px 15px #48214d59;text-shadow:0 2px ivory}
 .den-back svg,.den-purse svg,.den-arrow svg,.den-close svg{width:54px;height:54px}
 .den .den-back{position:absolute;left:30px;top:34px;width:184px;font-size:34px;gap:1px;z-index:3}
@@ -57,7 +55,9 @@
 .den-item span{width:136px;height:136px;display:grid;place-items:center;background:radial-gradient(#fff8e2,#ffc3bf);border-radius:30px;box-shadow:inset 0 4px 5px #7c334429}
 .den-item:nth-child(2) span{background:radial-gradient(#dfecff,#b7d7ff)}
 .den-item:nth-child(3) span{background:radial-gradient(#e0fbe1,#abe7cd)}
-.den-item span svg{width:119px;filter:drop-shadow(0 5px 2px #872f5e35)}
+.den-item span img{width:133px;height:128px;object-fit:contain;filter:drop-shadow(0 6px 3px #6b2b5f40)}
+.den-item[aria-pressed=true] span::after{content:"✓";position:absolute;top:-6px;left:-5px;display:grid;place-items:center;width:43px;height:43px;background:#92345b;color:#fff9e5;border-radius:50%;border:4px solid #fff9e5;font-size:29px}
+.den-item span{position:relative}
 .den-item b{font-size:34px}
 .den-item small{display:flex;align-items:center;justify-content:center;font-size:30px;gap:6px;min-width:104px;height:65px;padding:0 10px;margin-left:auto;color:#87415f;background:#ffe5bf;border-radius:32px}
 .den-item small svg{width:50px;rotate:-17deg}
@@ -80,14 +80,25 @@
 .den-pick{flex-direction:column;position:relative;height:176px;background:var(--felt),linear-gradient(#fffef1,#ffebc2);box-shadow:0 5px #efba8a;border-radius:37px;font-size:29px;gap:5px}
 .den-pick[aria-pressed=true]{outline:6px solid #c65076}
 .den-pick:disabled{background:#e0c8b9;color:#896277;gap:14px}
-.den-pick img{width:114px;height:114px;object-fit:contain}
+.den-pick .wear-badge{width:114px;height:114px}
 .den-pick i{position:absolute;top:11px;right:15px;width:44px}
 .den-bill p{display:flex;justify-content:space-between;gap:80px;line-height:2.7;font-size:35px}
 .den-bill p:last-child{border-top:3px dashed #c2856e;color:#c6446a}
 @keyframes den-hop{50%{transform:translateY(-23px) rotate(4deg)}}
 @keyframes den-breathe{50%{transform:translateY(-6px) rotate(-1.4deg)}}
 @media(prefers-reduced-motion:no-preference){
- .den:not(.den-calm) .den-toy{animation:den-breathe 3.8s ease-in-out infinite}
+ .den:not(.den-calm) .den-toy:not(.is-live){animation:den-breathe 3.8s ease-in-out infinite}
  .den:not(.den-calm) .den-hop .den-toy{animation:den-hop .35s ease-in-out 2}
 }
 .den.den-calm button{transition:none}
+.den-glint{position:absolute;display:block;opacity:0;width:9%;aspect-ratio:1;pointer-events:none;background:radial-gradient(#fffde4 15%,#ffdc74 60%);clip-path:polygon(50% 0,62% 38%,98% 50%,62% 62%,50% 100%,38% 62%,2% 50%,38% 38%)}
+/* Portrait canvas has clear gutters for an upraised paw or a swinging hat. */
+.life-canvas{position:absolute;pointer-events:none;left:-20%;top:-45%;width:140%;height:160%}
+.is-live>.wear-base,.is-live>.wear-piece{visibility:hidden}
+article .demonstrate{position:relative;width:300px;height:247px;margin:0 auto;justify-content:center;border-radius:42px}
+article .demonstrate .wear-badge{width:246px}
+article .demonstrate:not(:disabled)::after{content:"↻";position:absolute;bottom:16px;right:-12px;border-radius:50%;background:#fff9df;color:#784077;font:bold 41px/60px sans-serif;width:60px;box-shadow:0 5px #c5868d,0 7px 8px #60346366}
+article .demonstrate .wear-badge,.outcome>.wear-badge{filter:drop-shadow(0 9px 6px #55295040)}
+article .demonstrate img,.outcome>.wear-badge img{height:auto;filter:none;animation:none!important}
+article .demonstrate .wear-base,.outcome>.wear-badge .wear-base{width:100%;height:100%}
+.outcome>.wear-badge{width:268px}
