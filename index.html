@@ -273,15 +273,13 @@ section a[aria-disabled=true]{filter:saturate(.4)}
 <path d="M265 175H323L315 188H273Z" fill="#344965"/><path d="M380 137H424L396 159H373Z" fill="#ffdc46"/></g>
 <use href="#wheel" x="358" y="185"/><use href="#wheel" x="445" y="175"/></g><use href="#spark" x="274" y="99"/></svg>
 <b>赛车竞速</b><h2>炫卡飞车</h2><small>改装赛车，漂移过弯</small><span>开始游戏</span></a>
-<a style="--bg:#a7e5ff;--trim:#2068f5" data-pack="sky" href="/star-arcade/play/sky/index.html">
-<svg viewBox="0 0 500 250" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><circle cx="389" cy="110" r="88" fill="#79c9ff"/><use href="#cloud" x="224" y="63"/><use href="#cloud" x="413" y="190"/><path d="M165 250L365 108M234 250L394 119" stroke="white" stroke-width="7" opacity=".7"/><use href="#jet" transform="translate(296 158) rotate(-33) scale(1.13)"/><use href="#spark" x="461" y="117"/><use href="#spark" x="310" y="43"/></svg>
-<b>飞行挑战</b><h2>苍穹突击</h2><small>驾驶战机，穿越航道</small><span>开始游戏</span></a></section>
+</section>
 <div id="utilities" role="region" aria-label="游戏城工具" tabindex="-1">
 <div id="actions"><button id="manage" aria-haspopup="dialog">存档管理</button>
 <button id="copy" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 6V5Q15 3 13 3H5Q3 3 3 5V13Q3 15 6 15"/></svg><strong>复制链接</strong></button></div>
 <div id="offline">
 <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#172e46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#a5eed5" d="M10 29a8 8 0 0 1-1-16 12 12 0 0 1 23 2 7 7 0 0 1-1 14Z"/><path d="M20 15v20m-6-6 6 6 6-6"/></svg>
-<div><strong>离线游戏包 · 约 21.6 MB</strong><p role="status" id="downloadState">正在准备离线服务…</p><progress id="meter" aria-label="离线准备进度"></progress><button hidden id="racerFull">补齐飞车离线包</button></div>
+<div><strong>离线游戏包 · 约 18.3 MB</strong><p role="status" id="downloadState">正在准备离线服务…</p><progress id="meter" aria-label="离线准备进度"></progress><button hidden id="racerFull">补齐飞车离线包</button></div>
 <button id="download">下载全部游戏</button></div>
 <details><summary>如何在 iPhone 或 iPad 上离线玩？</summary>用 Safari 打开此页，轻点分享 → 添加到主屏幕。如有“作为网页 App 打开”，请开启。然后从主屏幕打开游戏城，联网点“下载全部游戏”，等到显示“全部已下载”再断网。<br>进度保存在当前浏览器或主屏幕应用中，跨设备请使用存档管理。清除网站数据会删除存档和离线包，设备空间不足时可能需要重新下载。</details>
 
@@ -309,7 +307,6 @@ copyButton.onclick=async()=>{
   const rules=[
     [/^fluffwatch\.v1$/,'绒绒守夜队'],
     [/^star4\.(career1|car|route|muted|(?:loop1|tour3|splits|loopSplits|ghost)\.(?:[0-9]|1[01]))$/,'炫卡飞车'],
-    [/^skybreak\.v[23]$/,'苍穹突击'],
     [/^yuhengtongxing\.silver-wing(?:\.v[234])?$/,'银翼骑士'],
     [/^tick(Stars|Rounds\.v1)$/,'滴答小钟表'],
     [/^yiqu\.web\.(progress\.v1|sound)$/,'益趣思维'],
@@ -397,11 +394,13 @@ copyButton.onclick=async()=>{
       const {format:type,time,data,digest}=JSON.parse(await file.text());
       if(type!==format||typeof time!=='string'||!Number.isFinite(Date.parse(time))||
          !data||Array.isArray(data)||!Object.keys(data).length||
-         !Object.entries(data).every(([k,s])=>valid(k,s))||
+         !Object.entries(data).every(([k,s])=>/^skybreak\.v[23]$/.test(k)||valid(k,s))||
          digest!==await checksum({format,time,data}))throw Error();
       if(serial!==id)return;
-      pending=data;
-      info.textContent='备份于 '+new Date(time).toLocaleString('zh-CN')+'\n'+names(data)+'\n确认后将覆盖备份中同名的记录，其他记录保留。建议先导出当前存档。';
+      // Only after verifying the original digest may retired entries be omitted.
+      pending=Object.fromEntries(Object.entries(data).filter(([k])=>game(k)));
+      if(!Object.keys(pending).length){pending=null;info.textContent='没有可恢复的在架游戏存档。';return}
+      info.textContent='备份于 '+new Date(time).toLocaleString('zh-CN')+'\n'+names(pending)+'\n确认后将覆盖备份中同名的记录，其他记录保留。建议先导出当前存档。';
       restore.hidden=false;
     }catch{info.textContent='备份无效或文件损坏，未改动本机存档。'}
   };
@@ -444,7 +443,7 @@ copyButton.onclick=async()=>{
     try{saved=JSON.parse(localStorage.getItem(recentKey))}catch{}
     const order=new Set();
     if(played)order.add(played);
-    if(Array.isArray(saved))for(const key of saved.slice(0,games.length)){
+    if(Array.isArray(saved))for(const key of saved.slice(0,games.length+1)){
       const a=games.find(card=>card.dataset.pack===key);
       if(a)order.add(a);
     }
@@ -991,17 +990,6 @@ copyButton.onclick=async()=>{
       header.prepend(home);
       if(pack==='racer')style.textContent+='button.city-home{background:#10243bcc;border-color:var(--cyan);border-radius:18px 6px}@media(max-width:520px){header>svg,header small{display:none}}';
       if(pack==='wing')style.textContent+='@media(max-width:740px){.top .brand small,.top .brand svg{display:none}}@media(max-width:375px){.top .brand{display:none}}';
-      if(pack==='sky'){
-        const modalHome=home.cloneNode(true);
-        modalHome.onclick=returnHome;
-        doc.querySelector('#modal').prepend(modalHome);
-        style.textContent+=`
-          #modal{position:relative}
-          #modal .city-home{display:none;position:absolute;right:12px;top:9px;z-index:2}
-          #modal[data-mode=welcome] .city-home,#modal[data-mode=pause] .city-home{display:flex}
-          @media(max-width:600px){header .brand{display:none}}
-        `;
-      }
     }
     return true;
   }
@@ -1113,6 +1101,7 @@ copyButton.onclick=async()=>{
   $('exit').onclick=returnHome;
   addEventListener('popstate',()=>selected()?open(selected()):leave());
   const initial=selected();
+  if(!initial&&location.hash.startsWith('#game=/play/'))history.replaceState(null,'',location.pathname+location.search);
   if(!sw){
     bar.hidden=true;btn.disabled=true;report('请使用 Safari 打开正式网址后下载');return;
   }
