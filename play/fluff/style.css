@@ -101,7 +101,9 @@ header button,footer button {pointer-events:auto}
 #notice {top:174px;width:max-content;background:#39244ddc;font-size:30px;line-height:1.28;padding:12px 35px;color:#fff6de;border-radius:40px;pointer-events:none;max-width:1600px;text-align:center;white-space:normal}
 #details {top:34px;gap:15px;font-size:31px;min-height:120px;padding:13px 26px 14px 28px}
 .inspect .wave,#battle[inert] #details,#battle[inert] #notice,#battle[inert] header .row:last-child {visibility:hidden}
-#details div {min-width:343px}
+.mini-wave {display:flex;flex-direction:column;align-items:center;gap:9px;min-width:104px;font-size:29px;font-weight:900;padding:0 17px 0 3px;border-right:3px dashed #cb9476a6}
+.mini-wave::after {content:'';width:94px;height:12px;border:3px solid #68455e;border-radius:10px;background:linear-gradient(90deg,#62dacb var(--advance),#68455e var(--advance))}
+#details div {min-width:316px}
 #details img {width:88px;height:88px;margin-block:-14px}
 #details p {font-size:26px;margin-top:7px;font-weight:700}
 .scrap {background:#ffd28e;color:#713548;border-radius:35px;padding:20px 23px;gap:8px}
@@ -174,3 +176,108 @@ article img{height:271px}
  #rig:not(.quiet) .logo{animation:drift 4.5s ease-in-out infinite}
  #rig:not(.quiet) .skill:not([aria-disabled=true]) use[href="#shine"]{transform-origin:center;transform-box:fill-box;animation:wink 1.35s ease-in-out infinite}
 }
+
+/* Sewn skill tab. The rain action stays in place at the start of each wave. */
+.pulse {width:163px;height:159px;flex-direction:column;border-radius:49px;font-size:34px;line-height:1.06;gap:3px;margin-left:11px;
+ --top:#99f7de;--low:#56cfb7;color:#384263;text-shadow:0 2px 0 #fff9}
+.pulse svg {margin-top:-11px;filter:drop-shadow(0 4px 2px #4a4e755c)}
+.pulse small {font-size:24px;line-height:1.15}
+.pulse:not([hidden])+.skill {margin-left:4px}
+.pulse[aria-disabled=true] {--top:#d7d9eb;--low:#b4b7cf;color:#5e5376;--thread:#807498}
+.pulse[aria-disabled=true] svg {filter:saturate(.52)}
+.pulse[aria-disabled=false] {outline:5px solid #fff8ac;box-shadow:0 8px var(--sole),0 0 31px #8bffe2}
+.pulse.urgent {--top:#ffdfa0;--low:#ffac72;--thread:#c06645;outline-color:#fff3aa}
+#alert {white-space:nowrap;position:absolute;top:174px;left:50%;transform:translateX(-50%);border:4px solid #ffefcb;background:#723559;
+ color:#fff6df;display:flex;align-items:center;gap:28px;padding:12px 31px 19px;font-size:32px;line-height:1.22;
+ border-radius:37px;overflow:hidden;pointer-events:none;box-shadow:0 7px 0 #40245160;z-index:2}
+#alert span {color:#ffe28e}
+#alert i {position:absolute;height:8px;bottom:0;left:0;width:var(--left);background:#ffd977}
+#battle[inert] #alert {visibility:hidden}
+.rosette {position:relative;display:inline-grid;flex:none;place-items:center;width:68px;height:68px;border-radius:50%;background:#b4a5c4;
+ border:5px solid #fff6df;box-shadow:0 5px 0 #766085,inset 0 0 0 4px #77608968;isolation:isolate}
+.rosette svg {width:46px;height:46px;filter:grayscale(1) opacity(.65)}
+.rosette.gold {background:#ffb753;box-shadow:0 5px 0 #a96160,inset 0 0 0 4px #f99549}
+.rosette.gold svg {filter:drop-shadow(0 3px 0 #bc6647)}
+.rosette::before,.rosette::after {content:'';width:22px;height:28px;background:#987eac;position:absolute;top:55px;z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+.rosette::before {left:4px;transform:rotate(18deg)}
+.rosette::after {right:4px;transform:rotate(-18deg)}
+.rosette.gold::before,.rosette.gold::after {background:#e76382}
+.collection {gap:18px;margin:34px auto 0;font-size:33px;background:#ffe3b1;border:4px solid #fff6ea;
+ border-radius:60px;padding:5px 41px 8px 24px;box-shadow:0 5px 0 #da9f77}
+.collection .rosette {transform:scale(.79) translateY(-7px)}
+.missions {display:grid;grid-template-columns:repeat(2,736px);gap:24px 32px}
+.mission {height:177px;border-radius:45px;justify-content:start;gap:28px;padding:24px 34px;text-align:left;white-space:normal}
+.mission>span+span {display:block;flex:1;line-height:1.3;font-size:36px}
+.mission .rosette,.objective .rosette {margin-bottom:16px}
+.mission em {font-size:25px;color:#744662;margin-left:20px;font-style:normal}
+.mission small {display:block;font-size:26px;font-weight:750;margin-top:8px}
+.mission[disabled] {filter:saturate(.35);opacity:.76}
+.objective {margin:18px auto 0;display:flex;align-items:center;justify-content:center;gap:25px;text-align:left;line-height:1.25;
+ font-size:32px;padding:21px 28px;border-radius:36px;background:#fff6dd;box-shadow:inset 0 3px 4px #71305317}
+.objective p {margin-top:6px;font-size:27px;max-width:536px;line-height:1.28}
+[data-panel=pause] .objective {margin:0 auto 32px}
+
+/* Workshop, team selection and the expanded field guide */
+.peach,.raccoon {--top:#ffcfa8;--low:#fba786;--thread:#b8654baf}
+.sheep {--top:#c5f3ff;--low:#8ddbee;--thread:#3e9bbe}
+.elephant {--top:#ebddff;--low:#c6b0f6;--thread:#8e65bc}
+.hedgehog {--top:#f5e4ad;--low:#e8b981;--thread:#a37341}
+.snip,.thief {--top:#e8dcff;--low:#c8bef0;--thread:#b09abc}
+.extra {width:278px;font-size:29px}
+.extra img {width:113px;height:149px;margin-left:-6px}
+.extra small {font-size:21px}
+.tabs,.threats,.squadbar {display:flex;justify-content:center;align-items:center}
+.tabs {gap:26px;margin-bottom:34px}
+.tabs button {width:222px;height:94px;font-size:32px}
+.tiles {display:grid;grid-template-columns:repeat(3,228px);gap:24px}
+.tiles.size4 {grid-template-columns:repeat(2,350px)}
+.tile {width:100%;height:242px;font-size:32px}
+.tile img {width:177px;height:173px}
+article {width:686px;height:662px;padding:17px 40px}
+article .linktip {color:#365f62;font-size:27px;margin-top:13px}
+article img {height:247px}
+article h2 {font-size:41px}
+article .stats {margin:9px 0 14px}
+article p {font-size:30px;line-height:1.36}
+.threats {background:#604575;color:#fff5df;font-size:27px;gap:10px;padding:5px 36px 5px 17px;border-radius:48px;box-shadow:inset 0 5px 8px #33184d80}
+.threats img {width:83px;height:82px;object-fit:contain;filter:drop-shadow(0 2px 2px #321b4277)}
+.threats img:not(:first-child) {margin-left:44px}
+.choices {display:grid;grid-template-columns:repeat(4,357px);gap:30px;margin-top:34px}
+.choice {border-radius:50px;height:206px;gap:2px}
+.choice[aria-pressed=false] {--top:#f9f1de;--low:#eaddce;--thread:#c3967f97}
+.choice[aria-pressed=true] {outline:5px solid #975584;outline-offset:-2px}
+.choice>img {width:178px;height:178px;margin-left:-9px;filter:drop-shadow(0 6px 5px #68365848)}
+.choice>span {display:flex;flex-direction:column;align-items:center;gap:14px}
+.choice b {font-size:33px}
+.choice small {font-size:26px;line-height:1.13}
+.choice .cost {font-size:29px;height:44px}
+.choice i {background:#fff6d9;color:#866077;position:absolute;top:-9px;left:-6px;border-radius:50%;width:56px;height:56px;font-size:34px;display:grid;place-items:center;font-style:normal;border:4px solid #fff6df;box-shadow:0 4px #ae7889}
+.choice[aria-pressed=true] i {background:#8c4876;color:#fff7db;box-shadow:0 4px #643450}
+.tailor {text-align:center;font-size:29px;line-height:1.35;margin:31px auto 16px;color:#783d58}
+.squadbar {font-size:31px;gap:18px}
+.squadbar>span {margin-right:10px}
+.squadbar strong {margin:0 18px 0 auto;font-size:37px}
+.squadbar .shell {height:92px;width:174px}
+.squadbar [data-action=embark] {font-size:38px;width:301px;height:110px}
+.squadbar button:disabled {filter:saturate(.23);opacity:.61}
+.full footer {gap:18px}
+.full .card {width:254px}
+.full .card img {width:126px;height:145px;left:0;bottom:7px}
+.full .shadow {left:12px;width:106px}
+.full .card .text {width:115px;margin-right:19px}
+.full .card b {font-size:27px;letter-spacing:0}
+.full .cost {width:106px}
+.full .pick {left:105px}
+#details .retie {height:75px;padding:0 23px;background:#76dbc6;border-radius:36px}
+#details .retie:disabled {opacity:.58}
+.full #details {gap:10px;font-size:29px}
+.full #details img {width:76px;height:76px}
+.full #details div {min-width:298px}
+.full #details p {font-size:25px}
+.full #details .scrap {padding:20px 15px}
+.record,.outcome .record {text-align:center;max-width:none;font-size:27px;margin:15px auto;line-height:1.25;color:#864266}
+.full #details.threading img {display:none}
+.full #details.threading {gap:9px;padding-inline:24px}
+.full #details.threading p {font-size:24px}
+.full #details.threading .mini-wave {min-width:94px;padding-right:11px}
+.full #details.threading .retie {padding-inline:20px}

@@ -2,7 +2,7 @@
  'use strict';
  const rig=document.querySelector('#rig'),canvas=document.querySelector('#arena');
  const key='fluffwatch.v1';
- const save={open:1,stars:[0,0,0,0,0],endless:0,wins:0,mute:false,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
+ const save={badges:0,open:1,stars:[0,0,0,0,0],endless:0,wins:0,mute:false,quiet:matchMedia('(prefers-reduced-motion: reduce)').matches};
  function valid(d){
   const n=v=>Number.isSafeInteger(v)&&v>=0;
   return d&&n(d.open)&&d.open>=1&&d.open<=5&&Array.isArray(d.stars)&&d.stars.length===5&&d.stars.every(v=>n(v)&&v<=3)
@@ -13,41 +13,50 @@
   const raw=localStorage.getItem(key);
   if(raw===null)return null;
   const data=JSON.parse(raw);if(!valid(data))throw new Error('Invalid save');
+  // v1 predates optional medal bits. Preserve valid progress on old imports.
+  if(!Number.isSafeInteger(data.badges)||data.badges<0||data.badges>63)data.badges=0;
+  if(!FW.validCrew(data.crew))delete data.crew;
   return data
  }
- try{const s=read();if(s)for(const k of Object.keys(save))save[k]=s[k]}catch{canSave=false}
+ try{const s=read();if(s){for(const k of Object.keys(save))save[k]=s[k];if(s.crew)save.crew=s.crew}}catch{canSave=false}
  function store(){
   if(!canSave)return;
   try{
    const s=read();
-   if(s){save.stars=save.stars.map((v,i)=>Math.max(v,s.stars[i]));
+   if(s){save.badges|=s.badges;save.stars=save.stars.map((v,i)=>Math.max(v,s.stars[i]));
     for(const k of ['open','endless','wins'])save[k]=Math.max(s[k],save[k])}
    if(valid(save))localStorage.setItem(key,JSON.stringify(save))
   }catch{canSave=false}
  }
  let g=null,speed=1,kind=null,focus=null,cursor=null,drag=null,paused=false,ending=0,last=0,acc=0;
- let blockedClick=0,playing=false;
+ let tying=false;
+ let blockedClick=0,rainAfter=0,lastPick=null,playing=false;
  function running(){return g&&g.active&&!paused}
- function cancel(){kind=cursor=focus=drag=null}
- function sync(){if(g)UI.update(g,kind,focus,speed)}
+ function cancel(){tying=false;kind=cursor=focus=drag=lastPick=null}
+ function sync(){if(g)UI.update(g,kind,focus,speed,tying)}
  function feedback(msg){
   if(!msg)return;
   if(kind||focus)cancel();
   UI.note(msg,2.2);sync()
  }
- function signal(event,u){
-  Stage.event(event,event==='supply'&&g.mode==='mini'?{amount:12}:u);
-  Sound.play(event==='fire'&&u.kind==='bear'?'bear':event);
+ function signal(event,u,source){
+  Stage.event(event,event==='supply'&&g.mode==='mini'?{amount:12}:u,source);
+  if(event!=='fire'||!['sheep','hedgehog'].includes(u.kind))
+   Sound.play(event==='fire'&&u.kind!=='bunny'?u.kind:event,u);
+  if(event==='interrupt')UI.note('扯被角被打断了！噩梦团晕了 1.8 秒',2.1);
+  if(event==='pull')UI.note('被角被扯动了，'+u.flank+'侧梦团加速！',1.8);
+  if(event==='gale')UI.note('月风起了！小梦团加速 28%',2);
   if(event==='clear'){
    cancel();
    if(g.mode==='endless'&&g.index>save.endless){save.endless=g.index;store()}
-   UI.note(g.phase==='live'?'第 '+(g.index+1)+' 波来了，及时补防！':
+   UI.note(g.flank||g.mode==='sewing'?g.tip:g.phase==='live'?'第 '+(g.index+1)+' 波来了，及时补防！':
     (g.mode==='story'?'守住了！奖励 30 星，':'守住了！')+'调整队形后点「迎战」',3)
-  }else if(event==='leak'&&g.hearts>0)UI.note('梦团钻进了被窝，守住左边的枕头！');
+  }else if(event==='leak'&&g.hearts>0)UI.note(UI.leak(g),3);
   else if(event==='won'||event==='lost'){
    cancel();
    if(event==='won'){
     save.wins++;
+    if(g.wonMedal)save.badges|=1<<g.medalId;
     if(g.mode==='story'){
      save.open=Math.max(save.open,Math.min(5,g.stage+2));
      save.stars[g.stage]=Math.max(save.stars[g.stage],g.hearts)
@@ -56,17 +65,18 @@
    store();ending=.84
   }
  }
- function play(mode,stage){
+ function play(mode,stage,seed,crew){
   if(mode==='story'&&stage>=save.open)return;
   cancel();paused=false;playing=true;ending=0;speed=1;acc=0;last=0;
-  g=new FW.Run(mode,stage,signal);
+  g=new FW.Run(mode,stage,signal,seed??(mode==='endless'?Math.floor(Math.random()*4294967296):0),crew);
+  if(g.squad){save.crew=g.options.slice();store()}
   Stage.reset();UI.game();sync();Stage.draw(g,0,null,null,null,save.quiet);
   Sound.music(true,save.mute);Sound.play('select');
   if(!canSave)UI.note('本机存档不可写，本局可继续游玩，原存档会保留',5)
  }
  function pause(){
   if(!running())return;
-  paused=true;drag=cursor=null;Sound.music(false,save.mute);UI.pause()
+  paused=true;tying=false;drag=cursor=null;Sound.music(false,save.mute);UI.pause(g)
  }
  function resume(){
   if(!paused)return;
@@ -83,8 +93,21 @@
  }
  function launch(){
   if(!running())return;
+  if(g.phase==='live'&&performance.now()<rainAfter)return;
   cancel();UI.note('',0);
-  feedback(g.phase==='plan'?g.start():g.rain());sync()
+  if(g.phase==='plan'){
+   const err=g.start();
+   if(!err)rainAfter=performance.now()+400;
+   feedback(err)
+  }else feedback(g.rain());
+  sync()
+ }
+ function pulse(){
+  if(!running())return;
+  const err=g.pulse();
+  if(err)UI.note(err,1.7);
+  else cancel();
+  sync()
  }
  function scrap(){
   if(!running()||!focus)return;
@@ -96,40 +119,68 @@
   if(!running())return;
   speed=speed%3+1;Sound.play('select');sync()
  }
- UI.init({home,play,card,pause,resume,launch,scrap,cancel,speed:faster,
-  retry:()=>{if(g)play(g.mode,g.stage)},
+ function retie(){
+  if(!running()||!g.squad||focus?.kind!=='kitty')return;
+  if(focus.fray>0){UI.note('毛线缝好后就能改牵',1.6);return}
+  tying=!tying;lastPick=null;Sound.play('select');UI.note('',0);sync()
+ }
+ UI.init({retie,home,play,card,pause,resume,launch,pulse,scrap,cancel,speed:faster,
+  retry:()=>{if(g)play(g.mode,g.stage,g.seed,g.options)},
   mute:()=>{save.mute=!save.mute;store();Sound.music(!!running(),save.mute);if(!save.mute){Sound.wake();Sound.play('select')}},
   quiet:()=>{save.quiet=!save.quiet;store()}
  },save);
  function spot(e){
   const r=canvas.getBoundingClientRect();
-  return rig.classList.contains('rotate')?
+  const p=rig.classList.contains('rotate')?
    {x:1920*(e.clientY-r.top)/r.height,y:1080*(r.right-e.clientX)/r.width}:
-   {x:1920*(e.clientX-r.left)/r.width,y:1080*(e.clientY-r.top)/r.height}
+   {x:1920*(e.clientX-r.left)/r.width,y:1080*(e.clientY-r.top)/r.height};
+  return {x:Math.round(p.x),y:Math.round(p.y)}
  }
+ // Rank visible faces ahead of decorative ears. A repeat tap on a shared
+ // silhouette selects the next candidate, even in a vertical stack.
  function target(p){
-  const list=g.units.concat(g.foes).sort((a,b)=>b.y-a.y);
-  return list.find(u=>{
-   const w=Stage.sizes[u.kind];
-   return Math.hypot((p.x-u.x)/(.39*w),(p.y-u.y+w*.31)/(.47*w))<=1
-  })
+  const hits=[];
+  for(const u of tying?g.units:g.units.concat(g.foes)){
+   const w=Stage.sizes[u.kind],dx=(p.x-u.x)/w,dy=(u.y-p.y)/w;
+   const core=Math.hypot(dx/.39,(dy-.32)/.46);
+   const ears=u.kind==='bunny'&&dy>.53&&dy<.89&&Math.abs(Math.abs(dx)-.147)<.107;
+   if(core<=1||ears)hits.push({u,score:core+(dy>.65?.32:0)})
+  }
+  hits.sort((a,b)=>a.score-b.score||b.u.y-a.u.y);
+  if(!hits.length)return null;
+  const again=lastPick&&focus&&Math.hypot(p.x-lastPick.x,p.y-lastPick.y)<26;
+  const i=again?hits.findIndex(h=>h.u===focus):-1;
+  return hits[(i+1)%hits.length].u
  }
  function place(p,choose){
   if(!running())return;
   const hit=target(p),slot=choose||kind;
-  if(slot&&hit&&FW.kit[hit.kind]&&g.check(slot,p.x,p.y).includes('挤在')){cancel();focus=hit;sync();return}
-  if(!slot&&hit){
-   focus=focus===hit?null:hit;Sound.play('select');sync();return
+  if(tying&&!slot){
+   if(!hit){tying=false;sync();return}
+   const err=g.tie(focus,hit===focus?null:hit);
+   if(err){UI.note(err,1.8);return}
+   tying=false;lastPick=null;
+   const peer=g.pair(focus)?.[1];
+   UI.note((focus.tie?'已改牵':'自动牵线')+(peer?' · '+FW.threads[peer.kind][1]:''),2);sync();return
   }
-  if(!slot&&!hit&&focus){cancel();sync();return}
-  const selected=slot||(!g.units.length&&g.options.includes('bunny')?'bunny':null);
+  if(!slot&&hit){
+   const selected=focus===hit?null:hit;
+   cancel();focus=selected;lastPick=p;UI.note('',0);Sound.play('select',hit);sync();return
+  }
+  if(!slot&&focus){cancel();sync();return}
+  const selected=slot||(g.teaching&&Math.hypot((p.x-839)/102,(p.y-578)/66)<=1?'bunny':null);
   if(!selected){
    if(!(g.mode==='puzzle'&&g.phase==='live'))feedback('先选下方的伙伴，再点床铺空位。也可以直接拖放。');
    return
   }
-  const err=g.build(selected,Math.round(p.x),Math.round(p.y));
+  const err=g.build(selected,p.x,p.y);
   cancel();
-  if(err)feedback(err);
+  if(err){
+   if(g.neighbor(p.x,p.y)&&g.options.includes(selected)&&g.energy>=FW.kit[selected].cost){
+    kind=selected;UI.note(err,1.6)
+   }else feedback(err)
+  }
+  else if(selected==='chick'&&g.units.at(-1).amount<15)UI.note('无尽模式下，这只布丁啾每 12 秒收 '+g.units.at(-1).amount+' 星。',3);
   else if(selected==='kitty'&&!g.cords.some(e=>e[0]===g.units.at(-1)))UI.note('让一个伙伴靠近薄荷喵，就能一起牵线。');
   else if(g.phase==='plan'&&g.units.length===1&&g.stage===0&&g.mode==='story'){
    UI.note(selected==='chick'?'再放一只棉花兔来守夜。':'把布丁啾放在兔子身后，再点右下角「迎战」。',7)
@@ -143,7 +194,7 @@
   if(e.pointerId!==drag.id)return;
   if(Math.hypot(e.clientX-drag.clientX,e.clientY-drag.clientY)>8)drag.moved=true;
   if(drag.k&&!drag.moved)return;
-  if(drag.k){focus=null;kind=drag.k}
+  if(drag.k){tying=false;focus=null;kind=drag.k}
   if(kind)cursor=p;
  }
  function down(e){
@@ -179,12 +230,14 @@
  addEventListener('keydown',e=>{
   if(e.repeat||e.metaKey||e.altKey||e.ctrlKey)return;
   if(e.key==='Escape'){
-   if(paused)resume();else if(kind||focus)cancel();else if(running())pause();
+   if(document.querySelector('#modal[data-panel=squad]'))document.querySelector('.close').click();
+   else if(paused)resume();else if(tying)retie();else if(kind||focus)cancel();else if(running())pause();
    else document.querySelector('#modal:not([hidden]) .close:not([hidden])')?.click();
    return
   }
   if(!running())return;
-  if(e.key===' '){e.preventDefault();launch()}
+  if(e.key===' '){e.preventDefault();launch();return}
+  if(e.key.toLowerCase()==='e'&&g.hasPulse){e.preventDefault();pulse();return}
   if(e.key.toLowerCase()==='p')pause();
   if(e.key.toLowerCase()==='f')faster();
   if(g.options[+e.key-1])card(g.options[+e.key-1]);
@@ -203,8 +256,9 @@
    acc+=dt*speed;
    while(acc>=1/60&&g.phase==='live'){g.step(1/60);acc-=1/60}
   }else acc=0;
-  if(focus&&!g.units.includes(focus)&&!g.foes.includes(focus))focus=null;
-  sync();Stage.draw(g,dt*(g.phase==='live'?Math.sqrt(speed):1),kind,cursor,focus,save.quiet);
+  if(focus&&!g.units.includes(focus)&&!g.foes.includes(focus)){focus=null;tying=false}
+  if(tying&&focus?.fray>0)tying=false;
+  sync();Stage.draw(g,dt*(g.phase==='live'?Math.sqrt(speed):1),kind,cursor,focus,save.quiet,tying);
   if(ending>0&&(ending-=dt)<=0){
    playing=false;Sound.music(false,save.mute);UI.result(g,g.mode,g.stage)
   }
